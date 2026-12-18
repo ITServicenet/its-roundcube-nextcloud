@@ -1,0 +1,145 @@
+<?php
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet
+/**
+ * its_nextcloud_calendar — configurazione di esempio.
+ *
+ * Copiare le chiavi che servono nella configurazione di Roundcube (config/config.inc.php). La connessione a Nextcloud è configurata nel
+ * plugin `its_nextcloud`: qui stanno solo le scelte che riguardano gli inviti.
+ */
+
+// -----------------------------------------------------------------------------
+// Risposta all'organizzatore
+// -----------------------------------------------------------------------------
+
+/**
+ * Quando inviare la risposta iTip via SMTP.
+ *
+ *   'auto'   (default) solo se l'organizzatore NON è in un dominio locale.
+ *   'never'  mai: si delega interamente allo scheduling di Nextcloud.
+ *   'always' sempre.
+ *
+ * Perché 'auto' non è banale: per un organizzatore della stessa istanza
+ * Nextcloud, il salvataggio del PARTSTAT su CalDAV fa già partire la risposta
+ * (RFC 6638). Inviarne una anche via SMTP produce una risposta doppia, che
+ * alcuni client mostrano come due voci separate.
+ *
+ * Per un organizzatore esterno (Google, Microsoft 365, altri Nextcloud) invece
+ * è la mail di Roundcube che aggiorna il suo calendario: Nextcloud non risponde
+ * quando l'evento viene creato. Con 'never' gli organizzatori esterni non
+ * saprebbero mai che l'invito è stato accettato.
+ *
+ * Usare 'never' solo se TUTTI gli organizzatori sono interni; 'always' se lo
+ * scheduling di Nextcloud è disattivato.
+ */
+$config['its_nextcloud_calendar_reply_smtp'] = 'auto';
+
+/**
+ * Risposte ricevute dagli invitati (METHOD:REPLY): applicarle all'evento?
+ *
+ * Quando un invitato ESTERNO (Gmail, Microsoft 365…) risponde dal proprio client,
+ * all'organizzatore arriva una mail. Nextcloud la applicherebbe con l'app Mail;
+ * senza, lo stato dell'invitato nell'evento resta «in attesa». Il plugin può
+ * applicarla all'evento dell'organizzatore, cambiando solo lo stato di
+ * quell'invitato.
+ *
+ *   'auto'   (predefinito) la risposta si applica quando l'organizzatore apre la
+ *            mail in Roundcube; riaprirla non cambia nulla;
+ *   'manual' compare un pulsante «Aggiorna lo stato del partecipante»: nessuna
+ *            scrittura senza un clic;
+ *   'never'  le risposte restano un riquadro informativo.
+ *
+ * In ogni caso la risposta si applica solo se l'utente è l'organizzatore e se il
+ * mittente del messaggio coincide con l'invitato che risponde: una mail si
+ * falsifica, e un delegato che risponde per un altro non passa.
+ *
+ * L'organizzatore si verifica sull'evento già in calendario: una risposta senza
+ * ORGANIZER (Exchange/Outlook è segnalato come uno che lo toglie) si applica
+ * comunque, se l'evento è dell'utente. Ogni risposta scartata scrive il motivo nel
+ * log `its_nextcloud`.
+ *
+ * Non copre l'accettazione col link di Nextcloud né quella di un invitato
+ * interno: lì lo stato lo aggiorna già lo scheduling del server.
+ */
+$config['its_nextcloud_calendar_apply_replies'] = 'auto';
+
+/**
+ * Con `apply_replies = auto`: applicare le risposte anche quando arriva posta nuova
+ * mentre Roundcube è aperto, e al primo aggiornamento dopo il login, senza aspettare
+ * che il messaggio venga aperto.
+ *
+ * La scansione parte quando Roundcube controlla la posta (di serie ogni minuto), a ogni
+ * caricamento della lista messaggi (al più ogni 30 secondi) e quando la scheda del
+ * browser torna visibile: il timer da solo non basta, un browser può sospenderlo.
+ * Per ogni messaggio nuovo in INBOX si legge la struttura; solo le risposte `METHOD:REPLY`
+ * valide si applicano, con le stesse verifiche dell'apertura del messaggio. Nessun flag
+ * IMAP viene toccato: i messaggi restano non letti.
+ *
+ * Non copre la posta che nessuno vede arrivare (Roundcube chiuso: si recupera al primo
+ * accesso) né le cartelle diverse da INBOX.
+ *
+ * `false` lascia solo l'applicazione all'apertura del messaggio.
+ */
+$config['its_nextcloud_calendar_scan_new_mail'] = true;
+
+/** Al primo aggiornamento dopo il login: giorni di posta NON LETTA da riesaminare. */
+$config['its_nextcloud_calendar_scan_days'] = 14;
+
+/** Messaggi letti per ogni passaggio: una casella piena non deve rallentare l'aggiornamento. */
+$config['its_nextcloud_calendar_scan_max'] = 25;
+
+/**
+ * Domini considerati interni, cioè serviti dalla stessa istanza Nextcloud.
+ *
+ * Se vuoto si usano i domini delle identità dell'utente. Va valorizzato quando
+ * la posta e Nextcloud non condividono il dominio, oppure quando l'istanza serve
+ * più domini: è il caso in cui il default sbaglia.
+ *
+ *   $config['its_nextcloud_calendar_local_domains'] = ['example.org', 'example.net'];
+ */
+$config['its_nextcloud_calendar_local_domains'] = [];
+
+// -----------------------------------------------------------------------------
+// Destinazione predefinita
+// -----------------------------------------------------------------------------
+
+/**
+ * Id del calendario preselezionato negli inviti.
+ *
+ * Normalmente si lascia vuoto: l'utente lo imposta dalle proprie preferenze e la
+ * scelta viene salvata lì. Questo valore serve come default d'installazione.
+ *
+ * L'id è opaco e specifico dell'utente: non va copiato fra utenti diversi,
+ * perché viene comunque verificato contro l'elenco dei calendari di chi lo usa e
+ * un id estraneo viene ignorato.
+ */
+$config['its_nextcloud_calendar_default'] = '';
+
+// -----------------------------------------------------------------------------
+// Avviso sui pulsanti dell'organizzatore
+// -----------------------------------------------------------------------------
+
+/**
+ * Pattern aggiuntivi per riconoscere, nel corpo del messaggio, i pulsanti di
+ * risposta inseriti dal groupware di chi invita.
+ *
+ * Quei link puntano al server dell'organizzatore e aggiornano SOLO la sua copia
+ * dell'evento: chi li usa crede di aver accettato e nel proprio calendario non
+ * trova nulla. Riconoscerli permette di avvisare e indirizzare il clic sui
+ * pulsanti del pannello, che fanno entrambe le cose.
+ *
+ * Nextcloud è già riconosciuto senza configurazione
+ * (`/apps/dav/invitation/{accept|decline|moreOptions}/`). Qui si aggiungono altri
+ * sistemi: sono espressioni regolari PHP complete, delimitatori inclusi.
+ *
+ * Per non far arrivare quei pulsanti a nessuno, nell'istanza Nextcloud (non qui):
+ * `occ config:app:set dav invitation_link_recipients --value=no`.
+ *
+ *   $config['its_nextcloud_calendar_scheduling_patterns'] = [
+ *       '#calendar\.google\.com/calendar/[^"\']*action=RESPOND#i',
+ *   ];
+ *
+ * Un pattern non riconosciuto non produce l'avviso: è un aiuto in meno, non un
+ * malfunzionamento.
+ */
+$config['its_nextcloud_calendar_scheduling_patterns'] = [];

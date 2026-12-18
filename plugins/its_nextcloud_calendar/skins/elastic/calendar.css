@@ -1,0 +1,139 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/**
+ * its_nextcloud_calendar — pannello iTip, skin Elastic.
+ *
+ * I colori vengono dalle variabili della skin: fissarli qui romperebbe il tema
+ * scuro, che le ridefinisce.
+ */
+
+.its-itip-panel {
+    margin: 0 0 1em 0;
+    padding: .75em 1em;
+    border: 1px solid var(--color-border, var(--its-itip-border, #ddd));
+    border-left: 4px solid var(--color-link, #3d7dae);
+    border-radius: 4px;
+    background: var(--color-message-background, var(--its-itip-background, #f8f8f8));
+}
+
+/* Elastic non definisce le variabili qui sopra: senza un tema che lo faccia valgono i ripieghi, e in
+   modo scuro servono scuri, altrimenti il testo chiaro finisce su fondo chiaro. */
+html.dark-mode .its-itip-panel {
+    --its-itip-background: rgba(255, 255, 255, .04);
+    --its-itip-border: rgba(255, 255, 255, .15);
+    --its-itip-secondary: #a8b0b5;
+}
+
+.its-itip-head {
+    margin-bottom: .5em;
+}
+
+.its-itip-kind {
+    font-weight: bold;
+    color: var(--color-link, #3d7dae);
+}
+
+/* Un annullamento deve distinguersi a colpo d'occhio da un invito. */
+.its-itip-kind-cancel {
+    color: var(--color-error, #c00);
+}
+
+.its-itip-details {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: .5em;
+}
+
+.its-itip-details td {
+    padding: .15em .5em .15em 0;
+    vertical-align: top;
+}
+
+.its-itip-label {
+    width: 8em;
+    white-space: nowrap;
+    color: var(--color-font-secondary, var(--its-itip-secondary, #666));
+}
+
+.its-itip-value {
+    /* I titoli e gli elenchi di partecipanti possono essere lunghi: si mandano
+       a capo invece di allargare il pannello oltre la finestra. */
+    word-break: break-word;
+}
+
+/* Avviso sui pulsanti dell'organizzatore: sta fra i dettagli e i nostri pulsanti
+   perché serve a dirigere il clic, non a spiegare a cose fatte. Colore di
+   attenzione, non di errore: non è andato storto nulla. */
+.its-itip-warning {
+    margin: .5em 0;
+    padding: .5em .75em;
+    border-left: 3px solid var(--color-warning, #e8a33d);
+    background: var(--color-warning-background, rgba(232, 163, 61, .12));
+    line-height: 1.45;
+}
+
+.its-itip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5em;
+}
+
+.its-itip-actions:empty {
+    display: none;
+}
+
+.its-itip-calendar {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    margin-right: .5em;
+}
+
+.its-itip-calendar label {
+    margin: 0;
+    color: var(--color-font-secondary, var(--its-itip-secondary, #666));
+}
+
+.its-itip-calendar select {
+    max-width: 16em;
+}
+
+.its-itip-accept {
+    border-color: var(--color-success, #4c9c4c);
+}
+
+.its-itip-decline {
+    border-color: var(--color-error, #c00);
+}
+
+.its-itip-status {
+    margin-top: .5em;
+    color: var(--color-font-secondary, var(--its-itip-secondary, #666));
+}
+
+.its-itip-status:empty {
+    display: none;
+}
+
+.its-itip-error {
+    color: var(--color-error, #c00);
+}
+
+/* Su schermi stretti i pulsanti vanno a capo invece di comprimersi. */
+@media screen and (max-width: 480px) {
+    .its-itip-calendar {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .its-itip-calendar select {
+        flex: 1;
+        max-width: none;
+    }
+
+    .its-itip-label {
+        width: 6em;
+    }
+}

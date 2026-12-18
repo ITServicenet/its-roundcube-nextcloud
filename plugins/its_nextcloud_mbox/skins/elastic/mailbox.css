@@ -1,0 +1,118 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/*
+ * its_nextcloud_mbox — selettore della casella in uso.
+ *
+ * Il nome in cima alla colonna delle cartelle (`.header-title.username` di Elastic) diventa il
+ * pulsante del menu; l'elenco si apre sotto l'intestazione. Nessun file di Elastic viene toccato.
+ * Il foglio di stile si include solo se l'utente ha almeno una casella aggiunta.
+ */
+
+#layout-sidebar {
+    position: relative;
+}
+
+/*
+ * Elastic misura il titolo e gli assegna margini in linea per centrarlo; con un contenuto che non è
+ * testo semplice il calcolo lo spinge fuori dall'intestazione (larghezza 0, margine di ~300px).
+ * Il titolo occupa quindi lo spazio libero e i margini si rimettono a zero.
+ */
+.its-mbox-trigger {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+
+.its-mbox-current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Il triangolo del menu, in CSS: nessuna immagine da caricare. */
+.its-mbox-caret::after {
+    content: "";
+    display: inline-block;
+    border: 0.3em solid transparent;
+    border-top-color: currentColor;
+    border-bottom: 0;
+    vertical-align: middle;
+}
+
+/* Con una casella aggiunta in uso l'intestazione si distingue: striscia colorata a sinistra. */
+#layout-sidebar > .header.its-mbox-extra {
+    box-shadow: inset 0.3em 0 0 var(--color-main, #006cb6);
+}
+
+#its-mbox-menu {
+    position: absolute;
+    z-index: 1000;
+    top: 3.5em; /* corretto dallo script con l'altezza reale dell'intestazione */
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.25em 0;
+    list-style: none;
+    background: #fff;
+    color: #2c363a;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    box-shadow: 0 0.25em 0.75em rgba(0, 0, 0, 0.3);
+}
+
+/* Elastic non espone i colori come variabili CSS: il tema scuro si riconosce dalla classe sull'elemento radice. */
+html.dark-mode #its-mbox-menu {
+    background: #2b363a;
+    color: #c5d1d3;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+#its-mbox-menu[hidden] {
+    display: none;
+}
+
+#its-mbox-menu button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.5em 1em 0.5em 2em;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+}
+
+#its-mbox-menu button:hover,
+#its-mbox-menu button:focus {
+    background: rgba(128, 128, 128, 0.2);
+    outline: none;
+}
+
+/* Il segno di spunta davanti alla casella in uso. */
+#its-mbox-menu button.active::before {
+    content: "\2713";
+    position: absolute;
+    left: 0.75em;
+    top: 0.5em;
+    font-weight: bold;
+}
+
+.its-mbox-item-name {
+    font-weight: bold;
+}
+
+.its-mbox-item-email {
+    font-size: 0.85em;
+    opacity: 0.75;
+    word-break: break-all;
+}

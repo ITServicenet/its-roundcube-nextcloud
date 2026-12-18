@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/**
+ * its_nextcloud — regole che servono con qualunque aspetto, caricate su ogni pagina.
+ * I colori stanno in branding.css e nei temi.
+ */
+
+/* -----------------------------------------------------------------------------
+   Pagina di accesso: cosa e' questa webmail, e chi la fa.
+
+   Il blocco lo aggiunge il plugin nel container `loginfooter` della skin, che
+   sta dentro #login-footer subito sotto il nome del prodotto. Qui solo la
+   forma: testo piu' piccolo e smorzato, perche' non deve competere col modulo
+   di accesso, e larghezza contenuta perche' una riga lunga sotto un form
+   stretto si legge male.
+   -------------------------------------------------------------------------- */
+
+/* Niente aspetto da campo di modulo: dentro #login-form la skin da' a ogni
+   blocco figlio sfondo chiaro, bordo e imbottitura, e il risultato erano due
+   caselle bianche sotto il pulsante. Qui e' testo, non un controllo. */
+#login-footer .its-login-about,
+#login-footer .its-login-about-link {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    color: inherit;
+}
+
+#login-footer .its-login-about {
+    max-width: 22em;
+    margin: 0.6em auto 0;
+    font-size: 0.9em;
+    line-height: 1.4;
+    opacity: 0.85;
+}
+
+#login-footer .its-login-about-link {
+    margin-top: 0.35em;
+}
+
+/* Il collegamento prende il colore del testo attorno, non il blu del marchio:
+   la pagina di accesso di Elastic ha lo sfondo scuro, e il nostro #006CB6 su
+   quel fondo sta sotto il contrasto leggibile. Si distingue con la
+   sottolineatura, che funziona su qualunque fondo. */
+#login-footer .its-login-about-link a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* --- Elenco dei suggerimenti dei destinatari ---
+   Roundcube non gli dà né altezza massima né scorrimento: oltre il fondo della finestra le voci non si
+   raggiungono. L'altezza la calcola assets/autocomplete.js; lo scorrimento deve stare su QUESTO elemento,
+   perché qualunque altro scorrimento della pagina chiude il riquadro. */
+#rcmKSearchpane {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}

@@ -1,0 +1,4 @@
+vendor/
+config.inc.php
+# Logo e favicon non fanno parte del progetto: chi li aggiunge in locale non li committa.
+/plugins/*/skins/elastic/images/

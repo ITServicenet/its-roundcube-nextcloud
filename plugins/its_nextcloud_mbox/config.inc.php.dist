@@ -1,0 +1,50 @@
+<?php
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet
+/**
+ * its_nextcloud_mbox — configurazione di riferimento.
+ *
+ * Copiare le chiavi che servono nella configurazione di Roundcube (config/config.inc.php).
+ *
+ * I valori qui sotto sono i default applicati da lib/Config.php. Ogni numero è limitato a un
+ * intervallo sensato: una configurazione sbagliata non spegne i controlli di sicurezza.
+ */
+
+$config['its_nextcloud_mbox'] = [
+
+    // Quante caselle aggiuntive può avere un utente (1-25).
+    'max_accounts' => 10,
+
+    // Tempo massimo, in secondi, di una connessione di prova (3-60). Mai «nessun limite»: il
+    // default di Roundcube (0) lascerebbe pendere la connessione per sempre.
+    'timeout' => 10,
+
+    // Prove di connessione consentite a un utente in una finestra di `probe_window` secondi.
+    'probe_limit'  => 10,
+    'probe_window' => 600,
+
+    // Server suggeriti nel modulo «Aggiungi casella» (non vincolanti): il mail server di
+    // default dell'amministratore. Forma `ssl://host:porta` (TLS implicito) o `tls://host:porta`
+    // (STARTTLS); senza porta valgono 993/143 per l'IMAP e 465/587 per l'SMTP.
+    'default_imap' => '',   // es. 'ssl://mail.example.org:993'
+    'default_smtp' => '',   // es. 'tls://mail.example.org:587'
+
+    // ELENCO CONSENTITO. Vuoto (default): si ammettono i soli host PUBBLICI (il nome si risolve e
+    // tutti gli indirizzi devono essere pubblici: nessun indirizzo privato, di loopback o
+    // link-local). Non vuoto: si ammettono SOLO questi host, anche se su una rete privata:
+    // è una scelta esplicita dell'amministratore (per esempio il mail server dentro la LAN).
+    'allowed_hosts' => [],  // es. ['mail.example.org', 'pec.example.org']
+
+    // RETI PRIVATE. Senza elenco, ammette anche i server su una rete privata (10/8, 172.16/12,
+    // 192.168/16, fc00::/7), oltre a quelli pubblici: serve quando il mail server sta nella LAN.
+    // Non apre mai loopback, link-local (metadati del cloud compresi), multicast e indirizzi
+    // riservati; e per un server su rete privata ammette solo le porte della posta (IMAP 143/993,
+    // SMTP 25/465/587, filtri 4190), così non diventa un modo per sondare altri servizi interni.
+    // Con `allowed_hosts` non vuoto non conta: decide l'elenco. Default: false.
+    'allow_private' => false,
+
+    // Host per cui la verifica del certificato TLS è DISATTIVATA, per tutti gli utenti.
+    // Default: vuoto, cioè si verifica sempre catena e nome. Serve per un mail server interno
+    // con un certificato autofirmato; un utente non può disattivare la verifica da sé.
+    'unverified_tls_hosts' => [],
+];

@@ -1,0 +1,114 @@
+<?php
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet
+/**
+ * its_nextcloud — configurazione di riferimento.
+ *
+ * Copiare le chiavi che servono nella configurazione di Roundcube (config/config.inc.php).
+ * I valori qui sotto sono i default applicati da lib/Config.php.
+ */
+
+$config['its_nextcloud'] = [
+
+    // Colori ITServiceNet sull'intera webmail e, sulla pagina di accesso, il collegamento
+    // indicato in $config['skin_logo']['[link]']. Spento: resta l'aspetto della skin Elastic.
+    'branding' => false,
+
+    // URL con cui ROUNDCUBE raggiunge Nextcloud lato server, senza slash finale.
+    // Obbligatorio. Deve essere https:// salvo allow_http.
+    'base_url' => 'https://nextcloud.example.org',
+
+    // URL con cui il BROWSER raggiunge Nextcloud. Vuoto = uguale a base_url.
+    //
+    // Serve quando i due differiscono, che è la norma in sviluppo: il container
+    // parla a Nextcloud per un alias di rete interno, il browser per un nome
+    // pubblico. Nextcloud costruisce i link di condivisione sul proprio
+    // overwrite.cli.url, quindi senza questo valore l'utente riceve link che
+    // non può aprire.
+    'public_url' => '',
+
+    // Da dove arriva la credenziale per WebDAV / OCS / CalDAV:
+    //
+    //   'apppass'  app-password Nextcloud per utente, salvata cifrata con
+    //              des_key. Unica via con 2FA attiva. DEFAULT.
+    //   'session'  riusa la password IMAP già in sessione. Nessun attrito per
+    //              l'utente, ma funziona solo se la password della posta
+    //              coincide con quella Nextcloud. Incompatibile con 2FA.
+    //   'auto'     usa la app-password se c'è, altrimenti prova la sessione e
+    //              al primo 401 passa alla app-password.
+    //
+    // Il default è 'apppass' e non 'auto' perché dove le due password sono
+    // diverse — il caso normale, e l'unico possibile con la 2FA — il tentativo
+    // con la sessione non può riuscire: costa un login fallito su Nextcloud per
+    // ogni utente, la password della posta spedita a chi non la possiede, e un
+    // errore di autenticazione al posto dell'istruzione utile. Il fallimento
+    // marca inoltre l'utente in modo permanente (vedi Credentials).
+    'auth_provider' => 'apppass',
+
+    // Come si ricava lo username Nextcloud da quello Roundcube:
+    //
+    //   'strip_domain'  utente@dominio -> utente   (default)
+    //   'as_is'         invariato
+    //   'prefs'         nessuna derivazione: lo indica l'utente
+    //
+    // È un DEFAULT, non un vincolo: l'utente può sempre indicare uno username
+    // diverso in Impostazioni → ITS Nextcloud, e quel valore ha la precedenza.
+    // Serve quando l'uid Nextcloud non segue la convenzione dell'indirizzo di
+    // posta, senza obbligare l'amministratore a cambiare la regola per tutti.
+    //
+    // Non è un rischio: lo stesso valore è anche lo username dell'autenticazione
+    // Basic, quindi indicare l'uid di un altro utente produce un 401, non un
+    // accesso ai suoi file.
+    'username_mapping' => 'strip_domain',
+
+    // Cartella d'archivio, relativa alla home dell'utente: ci finiscono gli
+    // allegati salvati con "Salva su Nextcloud" e i file caricati al posto di
+    // un allegato troppo grande. Viene creata al primo uso, anche a più
+    // livelli. Il nome compare nella voce di menu, quindi conviene corto.
+    //
+    // Non segue la lingua dell'interfaccia: e' una cartella vera sulla home
+    // dell'utente, e cambiare lingua sposterebbe i salvataggi altrove
+    // lasciando indietro quelli gia' fatti.
+    //
+    // Il nome predefinito e' volutamente inequivocabile invece che bello: su
+    // una home gia' in uso, "Mail" o "Webmail" rischiano di trovarsi addosso
+    // roba di qualcun altro. Chi sa cosa c'e' nelle proprie home puo' mettere
+    // un nome piu' umano qui.
+    'upload_dir' => 'its-rc-webmail',
+
+    // Scadenza predefinita dei link pubblici, in giorni. 0 = nessuna scadenza.
+    'share_expire_days' => 30,
+
+    // Permessi predefiniti dei link pubblici. 1 = sola lettura.
+    //
+    // Attenzione: su un FILE, 3 (lettura+scrittura) è accettato solo se la
+    // policy dell'istanza consente la modifica via link; su una CARTELLA
+    // servono 15 per un vero accesso in scrittura. La UI deve distinguere i
+    // due casi, altrimenti produce link che sembrano scrivibili e non lo sono.
+    'share_permissions' => 1,
+
+    // Oltre questa dimensione un file non viene scaricato per essere allegato:
+    // si propone il link di condivisione. Evita di saturare il memory_limit e
+    // di superare i limiti del server SMTP.
+    'max_attach_bytes' => 26214400,
+
+    // Verifica del certificato TLS. false SOLO in lab con self-signed.
+    'verify_tls' => true,
+
+    // Consente un base_url in http://. true solo per il lab locale: senza
+    // questo gate una configurazione http passerebbe inosservata e le
+    // credenziali viaggerebbero in chiaro.
+    'allow_http' => false,
+
+    // Timeout in secondi delle chiamate verso Nextcloud. Vale sia per la
+    // connessione (max 10) sia per la richiesta completa.
+    'timeout' => 15,
+
+    // Durata della cache in sessione dell'elenco calendari, in secondi.
+    // Serve a non fare tre PROPFIND a ogni messaggio aperto.
+    'calendar_cache_ttl' => 300,
+
+    // Log di dettaglio delle chiamate: metodo, URL e stato. Mai header, mai
+    // corpo, mai credenziali. Tenere false in produzione.
+    'debug' => false,
+];

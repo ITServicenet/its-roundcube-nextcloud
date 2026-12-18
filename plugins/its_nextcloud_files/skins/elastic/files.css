@@ -1,0 +1,512 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/*
+ * its_nextcloud_files — selettore file.
+ *
+ * Tutti i colori derivano dalle variabili della skin elastic: la pagina resta
+ * leggibile anche in dark mode e non va ritoccata a ogni cambio di tema.
+ * Nessun !important e nessun colore hardcoded — altrimenti il form
+ * risulterebbe illeggibile su fondo scuro.
+ */
+
+/* --- pulsante "Da Nextcloud" nel pannello Opzioni e allegati ------------- */
+
+/*
+ * Il JS lo sposta dentro `.upload-form`, accanto al pulsante nativo "Allega un
+ * file". Un piccolo margine lo separa senza introdurre un layout proprio: la
+ * spaziatura resta quella della skin.
+ */
+#compose-attachments .upload-form .its-nc-pick {
+    margin-top: 0.4em;
+}
+
+/* Se la skin non ha `.upload-form`, il pulsante resta nel container: gli si dà
+   comunque un po' d'aria. */
+.its-nc-attach {
+    margin: 0.5em 0;
+}
+
+/* --- form delle opzioni del link ----------------------------------------- */
+
+.its-nc-share-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    margin-bottom: 1em;
+}
+
+.its-nc-share-form label {
+    font-weight: bold;
+}
+
+.its-nc-share-form input {
+    max-width: 22em;
+}
+
+/* Campo password e bottone "Genera" sulla stessa riga: il bottone appartiene al
+   campo, e messo sotto sembrerebbe un'azione del form. */
+.its-nc-share-pw-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.its-nc-share-pw-row input {
+    flex: 1 1 auto;
+}
+
+.its-nc-share-pw-row .button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Condivisioni già attive: informative, quindi visivamente subordinate ai
+   campi del form, ma non nascoste. */
+/* Cartella in modalità allega: spuntabile per la condivisione, non allegabile.
+   Non si disabilita — sarebbe una bugia, perché la selezione serve — ma si
+   distingue, così la spunta non promette un allegato. */
+.its-nc-share-only .its-nc-name {
+    font-style: italic;
+}
+
+.its-nc-share-existing {
+    margin-bottom: 1em;
+    padding: .6em .8em;
+    border-left: 3px solid var(--color-link, #3d7dae);
+    background: var(--color-layout-list-background, rgba(0, 0, 0, .03));
+}
+
+.its-nc-share-existing-title {
+    font-weight: bold;
+    margin-bottom: .3em;
+}
+
+.its-nc-share-existing-list {
+    margin: 0 0 .4em 0;
+    padding-left: 1.1em;
+    list-style: disc;
+}
+
+.its-nc-share-existing-list li {
+    /* I nomi dei file possono essere lunghi: si mandano a capo invece di
+       allargare il dialog. */
+    word-break: break-word;
+}
+
+.its-nc-share-existing-name {
+    font-weight: 500;
+}
+
+.its-nc-share-existing-meta {
+    color: var(--color-font-secondary, #666);
+}
+
+/* Scelta fra riuso e nuovo link: le due opzioni devono leggersi come
+   alternative, quindi stanno una sotto l'altra e non in linea. */
+.its-nc-share-choice {
+    margin-top: .5em;
+}
+
+.its-nc-radio,
+.its-nc-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: .5em;
+    margin: .25em 0;
+}
+
+.its-nc-radio input,
+.its-nc-checkbox input {
+    /* Allineamento con la prima riga dell'etichetta, che può andare a capo. */
+    margin-top: .25em;
+    flex: none;
+}
+
+.its-nc-radio label,
+.its-nc-checkbox label {
+    margin: 0;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.its-nc-share-perms {
+    margin-top: .5em;
+}
+
+.its-nc-share-files {
+    padding-top: 0.5em;
+    border-top: 1px solid var(--color-border, currentColor);
+}
+
+/* Elenco dei file che si stanno per condividere: ogni voce col suo percorso. */
+ul.its-nc-share-filelist {
+    margin: 0.25em 0 0;
+    padding-left: 1.25em;
+    max-height: 9em;
+    overflow-y: auto;
+    font-size: 0.9em;
+    word-break: break-all;
+}
+
+/* Barra della selezione nel selettore: conteggio, elenco, «Svuota». */
+.its-nc-selection {
+    flex: 0 0 auto;
+    padding: 0.35em 0.6em;
+    border: 1px solid var(--color-border, currentColor);
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.its-nc-selection > a {
+    margin-left: 0.9em;
+}
+
+ul.its-nc-selection-list {
+    margin: 0.35em 0 0;
+    padding: 0;
+    list-style: none;
+    max-height: 8em;
+    overflow-y: auto;
+}
+
+ul.its-nc-selection-list li {
+    display: flex;
+    gap: 0.6em;
+    align-items: baseline;
+}
+
+.its-nc-selection-where {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-font-secondary, inherit);
+}
+
+.its-nc-selection-remove {
+    flex: 0 0 auto;
+    text-decoration: none;
+    padding: 0 0.3em;
+}
+
+/* Ripiego quando l'inserimento nel messaggio non è possibile: i link vanno
+   comunque mostrati, selezionabili, per non perdere il lavoro fatto. */
+textarea.its-nc-fallback {
+    width: 100%;
+    font-family: monospace;
+    font-size: 0.9em;
+}
+
+.its-nc-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    height: 100%;
+    min-height: 18em;
+}
+
+/* --- allegati da salvare -------------------------------------------------- */
+
+.its-nc-attachments {
+    padding-bottom: 0.6em;
+    margin-bottom: 0.6em;
+    border-bottom: 1px solid var(--color-border, currentColor);
+    /* Con molti allegati l'elenco non deve mangiarsi il selettore delle
+       cartelle: scorre per conto suo. */
+    max-height: 9em;
+    overflow-y: auto;
+
+    /* Spazio per la barra di scorrimento che quell'overflow fa comparire: in
+       Elastic a tema scuro è una riga BLU, e in collaudo si è vista SOPRA il
+       comando di rinomina.
+
+       Il margine è generoso (1em) perché non tutte le barre occupano
+       larghezza: con "nascondi automaticamente le barre di scorrimento" di
+       Windows, il browser le disegna SOPRA il contenuto. Lì non c'è spazio
+       riservato da nessuna parte — `scrollbar-gutter` non si applica alle
+       barre a sovrapposizione — e l'unica difesa è avere abbastanza aria
+       perché la barra cada nel vuoto.
+
+       `scrollbar-gutter: stable` resta per le barre normali: tiene il posto
+       anche quando l'elenco non scorre, così le righe non si spostano appena
+       arriva un allegato in più. */
+    scrollbar-gutter: stable;
+    padding-right: 1em;
+}
+
+.its-nc-attachments-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6em;
+}
+
+.its-nc-attachments-title {
+    font-weight: bold;
+}
+
+.its-nc-bulk {
+    font-size: 0.9em;
+}
+
+ul.its-nc-attachment-list {
+    list-style: none;
+    margin: 0.3em 0 0;
+    padding: 0;
+}
+
+/* La riga porta la label (casella + nome + dimensione) e, in fondo, il
+   comando di rinomina.
+   `wrap` non è decorativo: nel riquadro di anteprima il dialogo è stretto, e
+   senza, i tre pezzi si contendono la stessa riga finché il nome sparisce del
+   tutto e "rinomina" si incolonna una lettera per riga. Così, quando lo spazio
+   finisce, il comando va semplicemente a capo. */
+ul.its-nc-attachment-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1em 0.6em;
+}
+
+/* `flex-basis` largo: la label è l'elemento che DEVE avere spazio, perché
+   contiene il nome del file. Quando non ce n'è abbastanza per tutti, a cedere
+   è il comando di rinomina (che va a capo), non il nome. */
+ul.its-nc-attachment-list label {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.15em 0;
+    cursor: pointer;
+    flex: 1 1 14em;
+    min-width: 0;
+}
+
+ul.its-nc-attachment-list label input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.its-nc-att-rename {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-size: 0.85em;
+
+    /* Mai spezzato: in pochi pixel diventerebbe una colonna di lettere. */
+    white-space: nowrap;
+}
+
+/* Mentre si rinomina, il campo prende tutta la riga: il nome può essere
+   lungo, e scriverlo in uno spazio ritagliato fra gli altri elementi
+   significherebbe non vederne la fine. */
+ul.its-nc-attachment-list li.its-nc-renaming {
+    padding: 0.15em 0;
+}
+
+.its-nc-rename-input {
+    width: 100%;
+}
+
+/* Il nome è l'unica cosa che si accorcia: `min-width` gli impedisce di
+   sparire del tutto, i puntini dicono che è tagliato. */
+.its-nc-att-name {
+    flex: 1 1 auto;
+    min-width: 3em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* La dimensione non si accorcia e non si spezza: "1.3 MB" mandato a capo si
+   legge come due numeri. */
+.its-nc-att-size {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-size: 0.85em;
+    white-space: nowrap;
+    color: var(--color-font-secondary, inherit);
+}
+
+.its-nc-mkdir label {
+    display: block;
+    margin-bottom: 0.4em;
+}
+
+.its-nc-mkdir .its-nc-folder-name {
+    width: 100%;
+}
+
+/* --- barra di ricerca ---------------------------------------------------- */
+
+.its-nc-searchbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    padding-bottom: 0.5em;
+}
+
+.its-nc-searchbar .its-nc-search-input {
+    /* Occupa la riga, con un minimo sotto il quale il campo non scende: su
+       dialoghi stretti la casella dell'ambito va a capo invece di schiacciarlo. */
+    flex: 1 1 14em;
+    min-width: 12em;
+}
+
+.its-nc-search-scope-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    white-space: nowrap;
+    font-size: 0.9em;
+    color: var(--color-font-secondary, inherit);
+}
+
+/* --- briciole di pane --------------------------------------------------- */
+
+/* Mentre si guardano dei risultati, al posto delle briciole c'è una riga che
+   dice cosa si sta guardando e come tornare a sfogliare. */
+.its-nc-breadcrumbs.its-nc-searching {
+    justify-content: space-between;
+}
+
+.its-nc-search-title {
+    font-weight: bold;
+}
+
+/* Posizione del file fra i risultati: secondaria rispetto al nome, che resta
+   l'elemento che si legge per primo. */
+.its-nc-name .its-nc-location {
+    display: block;
+    font-size: 0.85em;
+    color: var(--color-font-secondary, inherit);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.its-nc-truncated {
+    margin: 0 0 0.6em;
+    font-size: 0.9em;
+    color: var(--color-font-secondary, inherit);
+}
+
+
+.its-nc-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3em;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--color-border, currentColor);
+    font-size: 0.95em;
+}
+
+.its-nc-breadcrumbs .sep {
+    color: var(--color-font-secondary, inherit);
+}
+
+.its-nc-breadcrumbs .current {
+    font-weight: bold;
+}
+
+/* --- elenco ------------------------------------------------------------- */
+
+.its-nc-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    /* L'elenco scorre dentro il dialog: la finestra non deve mai scorrere
+       lateralmente. */
+    overflow-x: hidden;
+}
+
+.its-nc-empty {
+    margin: 1.5em 0;
+    text-align: center;
+    color: var(--color-font-secondary, inherit);
+}
+
+table.its-nc-entries {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.its-nc-entries tr {
+    border-bottom: 1px solid var(--color-border, currentColor);
+    cursor: default;
+}
+
+table.its-nc-entries tr:last-child {
+    border-bottom: 0;
+}
+
+table.its-nc-entries td {
+    padding: 0.45em 0.4em;
+    vertical-align: middle;
+}
+
+.its-nc-check {
+    width: 2em;
+    text-align: center;
+}
+
+.its-nc-name {
+    /* Il nome prende lo spazio residuo e va a capo: i nomi lunghi sono la norma
+       e troncarli rende impossibile distinguere due file simili. */
+    word-break: break-word;
+}
+
+.its-nc-name .its-nc-icon {
+    display: inline-block;
+    width: 1.3em;
+    margin-right: 0.4em;
+    text-align: center;
+    color: var(--color-font-secondary, inherit);
+}
+
+/* Icone: due caratteri, per non introdurre uno sprite solo per questo. */
+tr.folder .its-nc-icon::before {
+    content: "\1F4C1";
+}
+
+tr.file .its-nc-icon::before {
+    content: "\1F4C4";
+}
+
+.its-nc-size,
+.its-nc-date {
+    white-space: nowrap;
+    text-align: right;
+    font-size: 0.9em;
+    color: var(--color-font-secondary, inherit);
+    /* Le cifre incolonnate si confrontano a occhio solo se hanno larghezza
+       uniforme. */
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- stati -------------------------------------------------------------- */
+
+/*
+ * Non selezionabile ma visibile: un file che sparisce senza spiegazione fa
+ * pensare a un errore. Resta in elenco, attenuato, con il perché nel title.
+ */
+tr.its-nc-disabled,
+tr.its-nc-readonly {
+    opacity: 0.55;
+}
+
+/*
+ * Il motivo per cui una voce è disabilitata sta nell'attributo title, impostato
+ * dal JS e quindi localizzato. Niente testo dentro il CSS: non è traducibile.
+ */
+tr.its-nc-readonly {
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    /* Su schermo stretto la data è la prima informazione sacrificabile. */
+    .its-nc-date {
+        display: none;
+    }
+}

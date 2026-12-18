@@ -1,0 +1,21 @@
+---
+# Verifica dei plugin: gli stessi comandi di ci/verify.sh in locale.
+stages:
+  - verify
+
+default:
+  image:
+    name: "roundcube/roundcubemail:1.7.7-apache"
+    # L'immagine avvia Apache: senza neutralizzare l'entrypoint il job non eseguirebbe il proprio script.
+    entrypoint: [""]
+
+verify:
+  stage: verify
+  cache:
+    key:
+      files:
+        - ci/deps/composer.lock
+    paths:
+      - ci/deps/vendor/
+  script:
+    - bash ci/verify.sh
