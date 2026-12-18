@@ -1,7 +1,7 @@
 {
     "name": "its/its_nextcloud",
     "type": "roundcube-plugin",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Core dell'integrazione Nextcloud per Roundcube: credenziali per utente e client WebDAV/OCS/CalDAV.",
     "homepage": "https://itservicenet.net/contattaci/",
     "license": "AGPL-3.0-or-later",
