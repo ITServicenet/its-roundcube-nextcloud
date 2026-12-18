@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/**
+ * its_nextcloud — colori ITServiceNet sulla skin Elastic.
+ *
+ * La skin Elastic deriva quasi ogni colore da UNA variabile LESS
+ * (@color-main, in skins/elastic/styles/colors.less), compilata una volta
+ * sola nell'immagine ufficiale — non a runtime. Senza un compilatore LESS
+ * nell'immagine (e senza volerne aggiungere uno solo per questo), l'unica via
+ * che non tocca file di terzi è ricalcare a mano, con CSS normale e
+ * specificità/`!important` dove serve, i punti dove quella variabile — o le
+ * sue derivate — compaiono davvero nell'interfaccia. Le regole qui sotto sono
+ * mirate: verificate una per una nei sorgenti .less dell'immagine in uso
+ * (colors.less, widgets/menu.less, widgets/lists.less), non un rifacimento
+ * generico del tema.
+ *
+ * Palette da https://itservicenet.net/ (letta dalle custom property della
+ * pagina reale, non stimata): --primary #006CB6, --primary-hover #007DD1,
+ * --primary-dark #004D80, --primary-ultra-dark #001F33,
+ * --primary-ultra-light #E6F5FF.
+ *
+ * Caricato su ogni pagina da its_nextcloud (il core, attivo su
+ * mail|settings|addressbook|calendar) — non è specifico di un plugin
+ * funzionale, è branding dell'intera webmail.
+ */
+
+/* --- Task menu: la barra dei task (Posta, Impostazioni, Contatti, ...) ---
+   Sostituisce il grigio scuro di default (#2f3a3f) con il navy del logo. */
+#taskmenu .special-buttons,
+#layout-menu .popover-header {
+    background-color: #001f33 !important;
+}
+
+/* Voce selezionata nella barra: leggermente più chiara dello sfondo, come
+   faceva l'originale con lighten(sfondo, 10%). */
+#taskmenu a.selected,
+#taskmenu a.selected:hover {
+    background: #17394f !important;
+}
+
+/* Pulsante "azione" (Scrivi): nell'originale usa @color-main come accento
+   su sfondo trasparente — qui la variante chiara del blu, per restare
+   leggibile sul navy scuro invece di un blu troppo simile allo sfondo. */
+#taskmenu .action-buttons a {
+    color: #5fb8f0 !important;
+}
+
+#taskmenu .action-buttons a:hover {
+    background: #17394f !important;
+}
+
+/* --- Link --- */
+a {
+    color: #006cb6;
+}
+
+a:hover,
+a:focus {
+    color: #004d80;
+}
+
+/* --- Righe selezionate: elenco messaggi, contatti, cartelle ---
+   Selettore verificato in widgets/lists.less (li.selected, tr.selected td). */
+li.selected,
+tr.selected td {
+    background-color: #e6f5ff !important;
+    color: #004d80 !important;
+}
+
+/* --- Pulsanti primari (Bootstrap .btn-primary, usato per le azioni
+   principali dei form e dei dialoghi) --- */
+.btn-primary {
+    /* Senza questo, alcuni browser rendono l'aspetto nativo del <button> e
+       ignorano background-color — verificato: bastava questa riga per
+       passare da "nessun effetto" a colore applicato. */
+    appearance: none !important;
+    background-color: #006cb6 !important;
+    border-color: #006cb6 !important;
+    color: #fff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #007dd1 !important;
+    border-color: #007dd1 !important;
+}
+
+/* --- Caselle di controllo e campi con focus ---
+   accent-color e' CSS nativo, nessuna dipendenza dalla struttura di Elastic:
+   funziona su qualunque checkbox/radio della pagina. */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: #006cb6;
+}
+
+.form-control:focus {
+    border-color: #006cb6 !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 108, 182, 0.25) !important;
+}
+
+/* Pagina di accesso: il collegamento al sito torna blu al passaggio del mouse. */
+#login-footer .its-login-about-link a:hover,
+#login-footer .its-login-about-link a:focus {
+    color: #007DD1;
+}

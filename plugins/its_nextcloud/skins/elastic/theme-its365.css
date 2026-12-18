@@ -1,0 +1,500 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/**
+ * its_nextcloud — tema «its365»: colori e carattere ispirati a Microsoft 365 (Outlook sul web).
+ *
+ * Solo aspetto: il layout e le funzioni non cambiano. Nessun marchio, logo o icona di Microsoft: si
+ * ispira a una palette neutra con un blu come colore principale e al carattere di sistema di Windows.
+ * Il carattere Segoe UI NON è distribuito con l'immagine: sta nella pila dei caratteri e si usa dove è
+ * installato (Windows); altrove si ripiega su un carattere di sistema.
+ *
+ * Si accende dall'amministratore (`its_nextcloud.theme = its365`) e si
+ * carica DOPO branding.css (se acceso): dove le regole coincidono vince questo foglio.
+ * Non si tocca nessun file di Elastic: sono regole nostre sopra la skin, verificate sull'interfaccia
+ * vera.
+ *
+ * Tutti i colori e il carattere stanno nelle variabili qui sotto: per cambiare la palette si cambiano
+ * solo queste. La modalità scura di Elastic (`html.dark-mode`) ha la sua tavolozza.
+ */
+
+:root {
+    /* Colore principale (azioni, selezione, collegamenti) */
+    --its365-brand: #0f6cbd;
+    --its365-brand-hover: #115ea3;
+    --its365-brand-pressed: #0c3b5e;
+    --its365-brand-tint: #ebf3fc;
+    --its365-brand-tint-hover: #cfe4fa;
+    --its365-on-brand: #ffffff;
+
+    /* Barra dei task (a sinistra) */
+    --its365-rail: #0f6cbd;
+    --its365-rail-selected: #115ea3;
+    --its365-rail-hover: #1a74c4;
+
+    /* Testi */
+    --its365-text: #242424;
+    --its365-text-secondary: #616161;
+
+    /* Superfici e bordi */
+    --its365-bg: #ffffff;
+    --its365-bg-subtle: #fafafa;
+    --its365-bg-header: #ffffff;
+    --its365-bg-hover: #f5f5f5;
+    --its365-stroke: #e0e0e0;
+    --its365-stroke-strong: #bdbdbd;
+
+    /* Stati */
+    --its365-danger: #b10e1c;
+    --its365-success: #0e700e;
+    --its365-warning: #835b00;
+
+    /* Carattere: Segoe UI dove c'è, altrimenti il carattere di sistema */
+    --its365-font: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html.dark-mode {
+    --its365-brand: #5aa9f7;
+    --its365-brand-hover: #74b6f8;
+    --its365-brand-pressed: #2886de;
+    --its365-brand-tint: #0a3252;
+    --its365-brand-tint-hover: #0f548c;
+    --its365-on-brand: #0a0a0a;
+
+    --its365-rail: #0c3b5e;
+    --its365-rail-selected: #0f548c;
+    --its365-rail-hover: #115ea3;
+
+    --its365-text: #ffffff;
+    --its365-text-secondary: #c8c8c8;
+
+    --its365-bg: #292929;
+    --its365-bg-subtle: #1f1f1f;
+    --its365-bg-header: #1f1f1f;
+    --its365-bg-hover: #333333;
+    --its365-stroke: #424242;
+    --its365-stroke-strong: #757575;
+
+    --its365-danger: #ff99a4;
+    --its365-success: #6ccb5f;
+    --its365-warning: #f9e2a2;
+}
+
+/* --- Carattere --- */
+body,
+input,
+select,
+textarea,
+button,
+.ui-widget {
+    font-family: var(--its365-font);
+}
+
+/* --- Superfici ---
+   La modalità scura di Elastic dipinge le stesse superfici con regole `html.dark-mode …`, più specifiche:
+   per questo ogni selettore ha anche la variante con quel prefisso. */
+body,
+html.dark-mode body {
+    color: var(--its365-text);
+    background-color: var(--its365-bg);
+}
+
+#layout-sidebar,
+#layout-list,
+#layout-content,
+html.dark-mode #layout-sidebar,
+html.dark-mode #layout-list,
+html.dark-mode #layout-content {
+    background-color: var(--its365-bg);
+}
+
+#layout > div > .header,
+#layout > div > .footer,
+#layout-sidebar > .header,
+#layout-list > .header,
+#layout-content > .header,
+html.dark-mode #layout > div > .header,
+html.dark-mode #layout > div > .footer,
+html.dark-mode #layout-sidebar > .header,
+html.dark-mode #layout-list > .header,
+html.dark-mode #layout-content > .header {
+    background-color: var(--its365-bg-header);
+    border-color: var(--its365-stroke);
+    color: var(--its365-text);
+}
+
+#layout-sidebar,
+#layout-list,
+#layout-content,
+.searchbar,
+html.dark-mode #layout-sidebar,
+html.dark-mode #layout-list,
+html.dark-mode #layout-content,
+html.dark-mode .searchbar {
+    border-color: var(--its365-stroke);
+}
+
+.searchbar,
+html.dark-mode .searchbar {
+    background-color: var(--its365-bg-subtle);
+}
+
+/* --- Barra dei task (la colonna a sinistra) --- */
+#taskmenu .special-buttons,
+#layout-menu .popover-header,
+#layout-menu {
+    background-color: var(--its365-rail) !important;
+}
+
+#taskmenu a,
+#taskmenu a.selected,
+#taskmenu .action-buttons a {
+    color: var(--its365-on-brand) !important;
+}
+
+html.dark-mode #taskmenu a,
+html.dark-mode #taskmenu a.selected,
+html.dark-mode #taskmenu .action-buttons a {
+    color: #ffffff !important;
+}
+
+#taskmenu a.selected,
+#taskmenu a.selected:hover {
+    background: var(--its365-rail-selected) !important;
+}
+
+#taskmenu a:hover,
+#taskmenu .action-buttons a:hover,
+#taskmenu .special-buttons a:not(:focus):hover {
+    background: var(--its365-rail-hover) !important;
+}
+
+/* «Esci»: Elastic lo dipinge di rosso con una regola più specifica; sul blu il rosso non si legge, e il
+   segnale che sia l'uscita lo dà l'icona. */
+#layout-menu #taskmenu a.logout,
+#layout-menu #taskmenu a.logout:hover {
+    color: var(--its365-on-brand) !important;
+}
+
+html.dark-mode #layout-menu #taskmenu a.logout,
+html.dark-mode #layout-menu #taskmenu a.logout:hover {
+    color: #ffffff !important;
+}
+
+html.dark-mode #layout-menu {
+    border-right-color: var(--its365-stroke);
+}
+
+/* --- Barra in alto ---
+   Elastic non ha una barra unica: ogni colonna ha la sua intestazione (titolo e pulsanti). Le dipingiamo
+   tutte del blu della barra dei task, così si legge come una sola fascia, come in Outlook. Solo la pagina
+   principale (`html.iframe` sono le schermate dentro i riquadri, che restano com'erano). Testo e icone
+   bianchi come nella barra dei task: stessa coppia, già coperta dal test di contrasto. */
+html:not(.iframe) #layout > div > .header,
+html:not(.iframe) #layout-sidebar > .header,
+html:not(.iframe) #layout-list > .header,
+html:not(.iframe) #layout-content > .header {
+    background-color: var(--its365-rail);
+    border-color: var(--its365-rail);
+    color: #ffffff;
+}
+
+html:not(.iframe) #layout > div > .header a,
+html:not(.iframe) #layout > div > .header a.button,
+html:not(.iframe) #layout > div > .header a.button span,
+html:not(.iframe) #layout > div > .header .header-title,
+html:not(.iframe) #layout > div > .header .inner,
+html:not(.iframe) #layout > div > .header span {
+    color: #ffffff !important;
+}
+
+html:not(.iframe) #layout > div > .header a.button:not(.disabled):hover,
+html:not(.iframe) #layout > div > .header a.button:not(.disabled):focus,
+html:not(.iframe) #layout > div > .header a.button.active {
+    background-color: var(--its365-rail-hover) !important;
+}
+
+/* --- Collegamenti --- */
+a {
+    color: var(--its365-brand);
+}
+
+a:hover,
+a:focus {
+    color: var(--its365-brand-hover);
+}
+
+a.btn-link,
+.btn-link {
+    color: var(--its365-brand);
+}
+
+a.btn-link:hover,
+.btn-link:hover {
+    color: var(--its365-brand-hover);
+}
+
+/* --- Elenchi: cartelle, messaggi, contatti, impostazioni --- */
+li.selected,
+tr.selected td,
+table.records-table tr.selected td {
+    background-color: var(--its365-brand-tint) !important;
+    color: var(--its365-text) !important;
+}
+
+li.selected a,
+tr.selected td a {
+    color: var(--its365-text) !important;
+}
+
+#mailboxlist li.mailbox.selected > a,
+#mailboxlist li.mailbox.selected > a .name {
+    background-color: var(--its365-brand-tint);
+    color: var(--its365-text);
+}
+
+#mailboxlist li.mailbox > a:hover,
+.listing li:not(.selected) > a:hover,
+table.records-table tr:not(.selected):hover td {
+    background-color: var(--its365-bg-hover);
+}
+
+/* Numero dei non letti accanto alla cartella */
+#mailboxlist .unreadcount,
+.listing .badge,
+span.unreadcount {
+    background-color: var(--its365-brand) !important;
+    color: var(--its365-on-brand) !important;
+}
+
+/* Elenco dei messaggi */
+#messagelist tr td,
+#messagelist tr.unread td {
+    color: var(--its365-text);
+}
+
+#messagelist tr.unread td .subject a,
+#messagelist tr.unread td .fromto,
+#messagelist tr.unread td.subject {
+    color: var(--its365-brand);
+}
+
+#messagelist tr.flagged td,
+#messagelist tr.flagged td a {
+    color: var(--its365-danger);
+}
+
+#messagelist .fromto,
+#messagelist .date,
+#messagelist td.flags,
+.secondary {
+    color: var(--its365-text-secondary);
+}
+
+/* --- Pulsanti --- */
+.btn-primary,
+.btn.btn-primary,
+.button.mainaction,
+.ui-dialog .mainaction,
+.formbuttons .mainaction {
+    appearance: none !important;
+    background-color: var(--its365-brand) !important;
+    border-color: var(--its365-brand) !important;
+    color: var(--its365-on-brand) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.button.mainaction:hover,
+.button.mainaction:focus {
+    background-color: var(--its365-brand-hover) !important;
+    border-color: var(--its365-brand-hover) !important;
+}
+
+.btn-primary:active,
+.button.mainaction:active {
+    background-color: var(--its365-brand-pressed) !important;
+    border-color: var(--its365-brand-pressed) !important;
+}
+
+.btn-secondary,
+.btn.btn-secondary {
+    background-color: var(--its365-bg) !important;
+    border-color: var(--its365-stroke-strong) !important;
+    color: var(--its365-text) !important;
+}
+
+.btn-secondary:hover {
+    background-color: var(--its365-bg-hover) !important;
+}
+
+.btn-danger,
+.btn.btn-danger {
+    background-color: var(--its365-danger) !important;
+    border-color: var(--its365-danger) !important;
+    color: var(--its365-on-brand) !important;
+}
+
+/* Barra degli strumenti: i pulsanti non hanno sfondo, al passaggio compare un grigio neutro */
+.toolbar a.button,
+#layout > div > .header a.button {
+    color: var(--its365-text);
+}
+
+.toolbar a.button:not(.disabled):hover,
+.toolbar a.button:not(.disabled):focus,
+#layout > div > .header a.button:not(.disabled):hover {
+    background-color: var(--its365-bg-hover);
+}
+
+/* --- Campi e caselle --- */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--its365-brand);
+}
+
+.form-control {
+    border-color: var(--its365-stroke-strong);
+    color: var(--its365-text);
+}
+
+.form-control:focus,
+.recipient-input.focus,
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--its365-brand) !important;
+    box-shadow: 0 0 0 1px var(--its365-brand) !important;
+}
+
+/* In scuro Elastic usa un grigio-azzurro per campi, gruppi di campi e note: lo riportiamo al neutro. */
+html.dark-mode .form-control,
+html.dark-mode .custom-select,
+html.dark-mode select,
+html.dark-mode textarea,
+html.dark-mode input[type="text"],
+html.dark-mode input[type="password"],
+html.dark-mode input[type="email"],
+html.dark-mode input[type="search"],
+html.dark-mode input[type="number"],
+html.dark-mode input[type="url"] {
+    background-color: var(--its365-bg-subtle);
+    border-color: var(--its365-stroke-strong);
+    color: var(--its365-text);
+}
+
+html.dark-mode .form-control[readonly],
+html.dark-mode .form-control:disabled {
+    background-color: var(--its365-bg-hover) !important;
+    color: var(--its365-text-secondary);
+}
+
+/* Le schermate dei nostri plugin (Nextcloud, Caselle) seguono la stessa tavolozza */
+html .its-nc-intro,
+html .its-mbox-intro {
+    border-left-color: var(--its365-brand);
+}
+
+html.dark-mode .input-group-text,
+html.dark-mode .recipient-input,
+html.dark-mode .recipient-input li.input {
+    background-color: var(--its365-bg-hover);
+    border-color: var(--its365-stroke-strong);
+    color: var(--its365-text);
+}
+
+html.dark-mode .recipient-input input {
+    background-color: transparent;
+    color: var(--its365-text);
+}
+
+html.dark-mode .hint,
+html.dark-mode .form-text,
+html.dark-mode .help-block,
+html.dark-mode label.disabled {
+    color: var(--its365-text-secondary);
+}
+
+html.dark-mode .file-upload,
+html.dark-mode .droptarget {
+    border-color: var(--its365-stroke-strong);
+}
+
+/* Le regole scure di Elastic hanno catene di `:not(...)` che le rendono più specifiche delle nostre. */
+html.dark-mode .form-control:not(.is-invalid),
+html.dark-mode .custom-file-label:not(.is-invalid),
+html.dark-mode .html-editor .editor-toolbar {
+    border-color: var(--its365-stroke-strong) !important;
+}
+
+html.dark-mode .html-editor .editor-toolbar {
+    background-color: var(--its365-bg-hover) !important;
+}
+
+html.dark-mode .menu.toolbar a,
+html.dark-mode .listing li a,
+html.dark-mode .listing tbody td {
+    color: var(--its365-text);
+}
+
+html.dark-mode .listing li,
+html.dark-mode .listing li ul,
+html.dark-mode .listing tbody tr {
+    border-color: var(--its365-stroke);
+}
+
+html.dark-mode .file-upload .hint,
+html.dark-mode #login-footer,
+html.dark-mode #login-footer a {
+    color: var(--its365-text-secondary);
+}
+
+.custom-switch .custom-control-input:checked ~ .custom-control-label::before,
+.custom-control-input:checked ~ .custom-control-label::before {
+    background-color: var(--its365-brand);
+    border-color: var(--its365-brand);
+}
+
+/* --- Menu a comparsa e finestre --- */
+.popover,
+.popupmenu,
+.menu.listing {
+    border-color: var(--its365-stroke);
+}
+
+.popover .menu a:not(.disabled):hover,
+.popover .menu a:not(.disabled):focus,
+.menu a.active:not(.disabled):hover,
+.menu a.active:not(.disabled):focus {
+    background-color: var(--its365-brand-tint) !important;
+    color: var(--its365-text) !important;
+}
+
+.ui-dialog,
+.popup {
+    border-color: var(--its365-stroke);
+}
+
+.ui-dialog .ui-dialog-titlebar,
+.popup .header {
+    border-color: var(--its365-stroke);
+    color: var(--its365-text);
+}
+
+/* --- Messaggi di stato (in alto a destra) --- */
+#messagestack div.alert-success,
+.ui.alert.boxconfirmation {
+    background-color: var(--its365-success);
+    color: var(--its365-on-brand);
+}
+
+#messagestack div.alert-danger,
+.ui.alert.boxerror {
+    background-color: var(--its365-danger);
+    color: var(--its365-on-brand);
+}
+
+html.dark-mode #messagestack div.alert-success,
+html.dark-mode #messagestack div.alert-danger {
+    color: #0a0a0a;
+}

@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/*
+ * its_nextcloud_mbox — avviso «la casella in uso è cambiata in un'altra scheda».
+ *
+ * Copre tutta la pagina: la scheda non va usata finché non si ricarica, perché i numeri dei messaggi
+ * che mostra sono quelli di un'altra casella. Elastic non espone i colori come variabili CSS: il
+ * tema scuro si riconosce da `html.dark-mode`.
+ */
+
+#its-mbox-stale {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1em;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+#its-mbox-stale .its-mbox-stale-box {
+    max-width: 30em;
+    padding: 1.5em;
+    background: #fff;
+    color: #2c363a;
+    border-radius: 0.5em;
+    box-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+html.dark-mode #its-mbox-stale .its-mbox-stale-box {
+    background: #2b363a;
+    color: #c5d1d3;
+}
+
+#its-mbox-stale h2 {
+    margin: 0 0 0.5em;
+    font-size: 1.25em;
+}
+
+#its-mbox-stale p {
+    margin: 0 0 1.25em;
+}

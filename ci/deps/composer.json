@@ -1,0 +1,13 @@
+{
+    "name": "its/roundcube-nextcloud-ci-deps",
+    "description": "Only what the tests need: the official Roundcube image does not ship sabre/vobject.",
+    "type": "project",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "sabre/vobject": "^4.2"
+    },
+    "config": {
+        "preferred-install": "dist",
+        "optimize-autoloader": true
+    }
+}

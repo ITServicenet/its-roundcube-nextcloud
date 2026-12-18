@@ -1,0 +1,130 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/*
+ * its_nextcloud_mbox — pagina «Caselle aggiuntive».
+ *
+ * Il foglio di stile si include solo quando si apre questa sezione, quindi può togliere il
+ * pulsante «Salva» standard di Roundcube: qui il salvataggio ha i suoi pulsanti, e quello
+ * standard dichiarerebbe «salvato» senza aver salvato nulla.
+ */
+.formbuttons {
+    display: none;
+}
+
+.its-mbox-count {
+    margin-bottom: 0.5em;
+}
+
+/* Descrizione in cima alla sezione: stesso aspetto di quella di «ITS Nextcloud» (its_nextcloud), così le
+   due sezioni ITS si riconoscono. Si legge prima dei campi senza competere con loro per l'attenzione. */
+.its-mbox-intro {
+    margin-bottom: 1em;
+    padding: 0.75em 1em;
+    border-left: 3px solid var(--color-link, #3d7dae);
+    background: var(--color-layout-list-background, rgba(0, 0, 0, 0.03));
+    line-height: 1.5;
+}
+
+.its-mbox-intro-list {
+    margin: 0.6em 0;
+    padding-left: 1.2em;
+    list-style: disc;
+}
+
+.its-mbox-intro-list li {
+    margin-bottom: 0.4em;
+    /* Frasi intere: senza interruzione di parola un testo lungo allargherebbe la pagina. */
+    word-break: break-word;
+}
+
+.its-mbox-intro-list li:last-child {
+    margin-bottom: 0;
+}
+
+/* Come indicare il server (ssl:// o tls://): spiegazione più piccola, sotto l'elenco. */
+.its-mbox-help {
+    margin-top: 0.4em;
+    font-size: 0.9em;
+    color: var(--color-font-secondary, inherit);
+    max-width: 70ch;
+}
+
+/* Provenienza in fondo alla descrizione: filetto in grigio medio (un nero trasparente sparirebbe sul scuro). */
+.its-mbox-vendor {
+    margin-top: 0.7em;
+    padding-top: 0.5em;
+    border-top: 1px solid var(--color-border, rgba(128, 128, 128, 0.35));
+    font-size: 0.85em;
+    color: var(--color-font-secondary, inherit);
+}
+
+.its-mbox-count {
+    color: var(--color-font-secondary, inherit);
+    font-size: 0.9em;
+}
+
+.its-mbox-empty {
+    margin: 0.75em 0;
+    color: var(--color-font-secondary, inherit);
+}
+
+table.its-mbox-list {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.its-mbox-list th,
+table.its-mbox-list td {
+    padding: 0.4em 0.6em;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border, currentColor);
+    word-break: break-all;
+}
+
+.its-mbox-cell-label {
+    font-weight: bold;
+}
+
+.its-mbox-actions {
+    white-space: nowrap;
+}
+
+.its-mbox-link {
+    margin-right: 0.6em;
+}
+
+.its-mbox-form .its-mbox-field {
+    margin-bottom: 0.75em;
+}
+
+.its-mbox-form .its-mbox-same label {
+    margin-left: 0.4em;
+}
+
+.its-mbox-buttons {
+    margin-top: 1em;
+}
+
+.its-mbox-form .form-control.error {
+    border-color: var(--color-error, #dc3545);
+}
+
+.its-mbox-error {
+    margin-top: 0.25em;
+    color: var(--color-error, #dc3545);
+    font-size: 0.9em;
+}
+
+/*
+ * Il modulo (titolo compreso) non si vede finché non si preme «+ Aggiungi casella» o «Modifica»: lo
+ * script lo mostra. La regola serve a non farlo comparire per un istante prima che lo script parta;
+ * dove `:has()` non è supportato il modulo si nasconde comunque con lo script.
+ */
+fieldset:has(#its-mbox-form) {
+    display: none;
+}
+
+.its-mbox-add {
+    margin-top: 1em;
+}

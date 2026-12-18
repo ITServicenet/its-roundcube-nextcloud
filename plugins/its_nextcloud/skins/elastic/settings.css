@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet */
+
+/*
+ * its_nextcloud — stili della pagina impostazioni.
+ *
+ * I colori passano da `var(--color-…, fallback)`: nessun !important, così la
+ * pagina non va ritoccata a ogni cambio di tema.
+ *
+ * Elastic 1.6 compila i colori da LESS e NON espone variabili CSS, quindi oggi
+ * vale sempre il fallback. La forma con `var()` resta perché è quella corretta
+ * il giorno in cui la skin le esporrà, e nel frattempo non costa nulla: i
+ * fallback sono scelti per restare leggibili anche in dark mode.
+ */
+
+.its-nc-value {
+    font-family: monospace;
+    word-break: break-all;
+}
+
+/* Descrizione in cima alla sezione: spiega a cosa servono le credenziali che si
+   stanno per inserire, quindi deve leggersi prima dei campi senza competere con
+   loro per l'attenzione. */
+.its-nc-intro {
+    margin-bottom: 1em;
+    padding: .75em 1em;
+    border-left: 3px solid var(--color-link, #3d7dae);
+    background: var(--color-layout-list-background, rgba(0, 0, 0, .03));
+    line-height: 1.5;
+}
+
+.its-nc-intro-list {
+    margin: .6em 0;
+    padding-left: 1.2em;
+    list-style: disc;
+}
+
+.its-nc-intro-list li {
+    margin-bottom: .4em;
+    /* Le voci sono frasi intere: senza interruzione di parola una sezione dai
+       nomi lunghi allargherebbe la pagina oltre la finestra. */
+    word-break: break-word;
+}
+
+.its-nc-intro-list li:last-child {
+    margin-bottom: 0;
+}
+
+/* Riga di provenienza in fondo alla descrizione: si legge dopo le istruzioni,
+   quindi è separata da un filetto e più piccola. Il colore secondario della skin
+   la tiene leggibile senza farla competere con il testo che conta. */
+.its-nc-vendor {
+    margin-top: .7em;
+    padding-top: .5em;
+    /* Grigio medio e non un nero trasparente: su fondo scuro un rgba(0,0,0,…)
+       sarebbe invisibile, e il filetto è l'unica cosa che separa questa riga
+       dalle istruzioni sopra. */
+    border-top: 1px solid var(--color-border, rgba(128, 128, 128, .35));
+    font-size: .85em;
+    color: var(--color-font-secondary, inherit);
+}
+
+.its-nc-help {
+    margin-top: 0.4em;
+    font-size: 0.9em;
+    color: var(--color-font-secondary, inherit);
+    max-width: 60ch;
+}
+
+.its-nc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin: 0.5em 0 0;
+}
+
+.its-nc-status {
+    line-height: 1.6;
+}
+
+/*
+ * Tre esiti distinti, non due: "funziona ma il mapping dello username non
+ * corrisponde" è un avviso, non un successo e non un errore.
+ */
+.its-nc-ok {
+    color: var(--color-success, inherit);
+    font-weight: bold;
+}
+
+.its-nc-warn {
+    color: var(--color-warning, inherit);
+    font-weight: bold;
+}
+
+.its-nc-fail {
+    color: var(--color-error, inherit);
+    font-weight: bold;
+}
+
+.its-nc-meta {
+    font-size: 0.9em;
+    color: var(--color-font-secondary, inherit);
+}

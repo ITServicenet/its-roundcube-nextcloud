@@ -1,0 +1,73 @@
+<?php
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Emilio Veronesi, ITServiceNet
+/**
+ * its_nextcloud_contacts — configurazione di esempio.
+ *
+ * Copiare le chiavi che servono nella configurazione di Roundcube (config/config.inc.php). La connessione a Nextcloud è configurata nel
+ * plugin `its_nextcloud`: qui stanno solo i parametri della copia locale.
+ */
+
+$config['its_nextcloud_contacts'] = [
+
+    /**
+     * Finestra di fiducia della copia locale, in secondi.
+     *
+     * Entro questo tempo i contatti si usano senza contattare Nextcloud, nemmeno
+     * per confrontare il `ctag`. È la ragione per cui il completamento dei
+     * destinatari resta immediato: quella ricerca scatta a ogni tasto premuto, e
+     * una richiesta di rete per tasto la renderebbe inutilizzabile.
+     *
+     * Il prezzo è dichiarato: nel completamento dei destinatari una modifica fatta
+     * su Nextcloud può comparire fino a questo numero di secondi dopo. Abbassarlo
+     * aumenta le richieste, non la correttezza.
+     *
+     * Dentro l'area Contatti la finestra non si applica: lì il `ctag` si confronta
+     * a ogni lettura, e una modifica fatta su Nextcloud compare subito.
+     */
+    'cache_ttl' => 300,
+
+    /**
+     * Numero massimo di contatti letti per rubrica.
+     *
+     * Oltre questo limite la copia viene troncata e la cosa finisce nel log. Il
+     * limite esiste perché una rubrica enorme riempirebbe la memoria del processo
+     * PHP a ogni ricostruzione, e il completamento dei destinatari resterebbe
+     * comunque inutilizzabile.
+     */
+    'max_contacts' => 5000,
+
+    /**
+     * Rubrica che riceve i contatti creati senza una rubrica selezionata.
+     *
+     * Si indica per NOME, come compare in Nextcloud (per esempio 'Contatti'):
+     * l'identificativo interno è un'impronta dell'href, quindi illeggibile e
+     * diverso da utente a utente.
+     *
+     * Vuoto significa "la prima rubrica scrivibile", che sulle installazioni
+     * normali è quella personale. Vale solo quando non c'è una rubrica
+     * selezionata: lavorando dentro una rubrica, il contatto nasce là dentro.
+     *
+     * Se il nome indicato non esiste o non è scrivibile si ricade sulla prima
+     * scrivibile: meglio salvare in una rubrica diversa da quella preferita che
+     * rifiutare il salvataggio per una configurazione stantia.
+     */
+    'default_book' => '',
+
+    /**
+     * Le rubriche Nextcloud partecipano al completamento dei destinatari?
+     *
+     * Digitando nel campo A:/Cc: Roundcube cerca solo nelle rubriche elencate in
+     * `autocomplete_addressbooks` (di serie la personale e le raccolte
+     * automatiche). Con `true` il plugin aggiunge a quell'elenco le rubriche
+     * Nextcloud, senza togliere le altre.
+     *
+     * Le rubriche non si propongono mai come gruppi di destinatari: si
+     * completano i singoli contatti con un indirizzo.
+     *
+     * Metterlo a `false` solo se il completamento da Nextcloud non è voluto:
+     * con rubriche molto grandi la ricerca resta comunque sulla copia locale
+     * (vedi `cache_ttl` e `max_contacts`).
+     */
+    'autocomplete' => true,
+];

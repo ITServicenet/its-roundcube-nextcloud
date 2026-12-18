@@ -1,0 +1,19 @@
+{
+    "name": "its/its_nextcloud_mbox",
+    "type": "roundcube-plugin",
+    "version": "1.0.1",
+    "description": "Più caselle IMAP/SMTP in una sessione (altri domini, PEC): archivio e impostazioni delle caselle aggiuntive.",
+    "homepage": "https://itservicenet.net/contattaci/",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "roundcube/plugin-installer": ">=0.3.0"
+    },
+    "extra": {
+        "roundcube": {
+            "min-version": "1.6.0"
+        }
+    }
+}
