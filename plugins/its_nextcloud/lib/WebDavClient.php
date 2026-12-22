@@ -30,11 +30,11 @@ final class WebDavClient
     private HttpClient $http;
     private string $root;
 
-    public function __construct(Config $config, HttpClient $http, string $ncUsername)
+    public function __construct(Config $config, HttpClient $http, string $uid)
     {
         $this->config = $config;
         $this->http   = $http;
-        $this->root   = $config->webdavRoot($ncUsername);
+        $this->root   = $config->webdavRoot($uid);
     }
 
     /**

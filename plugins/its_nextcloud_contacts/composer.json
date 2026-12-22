@@ -1,7 +1,7 @@
 {
     "name": "its/its_nextcloud_contacts",
     "type": "roundcube-plugin",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "Rende disponibili in Roundcube le rubriche CardDAV di Nextcloud, con lettura e scrittura dove l'ACL lo consente.",
     "homepage": "https://itservicenet.net/contattaci/",
     "license": "AGPL-3.0-or-later",

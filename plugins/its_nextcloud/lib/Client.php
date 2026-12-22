@@ -72,10 +72,36 @@ final class Client
     public function webdav(): WebDavClient
     {
         if ($this->webdav === null) {
-            $this->webdav = new WebDavClient($this->config, $this->http(), $this->identity()->username());
+            $uid          = $this->uid();
+            $this->webdav = new WebDavClient($this->config, $this->http(), $uid);
         }
 
         return $this->webdav;
+    }
+
+    /**
+     * L'uid dell'account, per i percorsi DAV (`files/<uid>`). Il nome con cui ci
+     * si autentica può essere un altro. Se non è noto lo si chiede a Nextcloud
+     * una volta e lo si conserva.
+     *
+     * @throws NcException
+     */
+    private function uid(): string
+    {
+        $uid = $this->credentials->uid();
+
+        if ($uid !== null) {
+            return $uid;
+        }
+
+        $login  = $this->identity()->username();
+        $whoami = $this->run(function () {
+            return $this->ocs()->whoami();
+        });
+
+        $this->credentials->storeUid($whoami['id']);
+
+        return $whoami['id'] !== '' ? $whoami['id'] : $login;
     }
 
     /** @throws NcAuthException */
@@ -311,13 +337,16 @@ final class Client
             $result['nc_user'] = $whoami['id'];
             $result['detail']   = $whoami['display_name'];
 
+            // Il nome usato davvero: con una credenziale incollata può non essere
+            // quello salvato.
+            $result['username'] = $this->identity()->username();
+            $this->credentials->storeUid($whoami['id']);
+
             // L'uid che Nextcloud riconosce può differire dal nome con cui si è
-            // entrati: è un caso lecito, non un'anomalia. Succede quando si accede
-            // con l'indirizzo di posta o con un altro alias di login, e quando
-            // l'utente Nextcloud ("Giovanni") non coincide con la posta
-            // ("g.verdi@…"). La connessione funziona, quindi non è un avviso: si
-            // segnala solo, e il chiamante può adottare l'uid (Credentials::uidToAdopt).
-            if (Credentials::uidToAdopt($result['username'], $whoami['id']) !== null) {
+            // entrati: è un caso lecito (indirizzo di posta, alias, LDAP con uid
+            // interni). La connessione funziona, quindi non è un avviso. L'uid serve
+            // ai percorsi DAV, mai al posto del nome di accesso.
+            if (Credentials::isAlias($result['username'], $whoami['id'])) {
                 $result['message'] = 'alias';
             }
 

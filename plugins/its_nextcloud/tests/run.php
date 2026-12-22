@@ -7,8 +7,9 @@
  *   php plugins/its_nextcloud/tests/run.php
  *   docker run --rm -v "$PWD:/src:ro" -w /src php:8.2-cli php plugins/its_nextcloud/tests/run.php
  *
- * Nessuna dipendenza: né PHPUnit né Roundcube né rete. Copre le parti che
- * sbagliare costa caro e che non richiedono un server: codifica dei percorsi,
+ * Nessuna dipendenza: né PHPUnit né Roundcube né rete (solo un Nextcloud finto
+ * su 127.0.0.1, con il server di PHP). Copre le parti che sbagliare costa caro e
+ * che non richiedono un server vero: codifica dei percorsi,
  * parsing delle risposte, riuso dei link di condivisione, riscrittura degli URL,
  * redazione dei segreti.
  *
@@ -1035,25 +1036,62 @@ T::false(
 );
 
 // -----------------------------------------------------------------------------
-T::group('Credentials — lo user Nextcloud riconosciuto dal server (#15)');
+T::group('Credentials — nome di accesso e uid sono due valori');
 
-// Lo user di Nextcloud può non coincidere con la posta, ed è lecito: "Giovanni"
-// su Nextcloud, "g.verdi@…" in posta. Dopo una verifica riuscita, se il nome
-// usato per entrare è un alias, il campo deve mostrare l'uid che Nextcloud ha
-// riconosciuto; le sole maiuscole non contano.
-T::is(Credentials::uidToAdopt('g.verdi@example.org', 'Giovanni'), 'Giovanni',
-    'accesso con l\'indirizzo di posta: si adotta lo user Nextcloud');
-T::is(Credentials::uidToAdopt('g.verdi', 'Giovanni'), 'Giovanni',
-    'nome derivato diverso dallo user Nextcloud: si adotta');
-T::is(Credentials::uidToAdopt('giovanni', 'Giovanni'), null,
-    'solo maiuscole diverse: stesso accesso, non si riscrive');
-T::is(Credentials::uidToAdopt('Giovanni', 'giovanni'), null,
-    'idem a parti invertite');
-T::is(Credentials::uidToAdopt('mario', 'mario'), null, 'uguali: niente da adottare');
-T::is(Credentials::uidToAdopt('mario', ''), null,
-    'Nextcloud non ha restituito l\'uid: non si inventa nulla');
-T::is(Credentials::uidToAdopt('', 'mario'), null, 'nessun nome usato: niente da confrontare');
-T::is(Credentials::uidToAdopt('  mario  ', 'mario'), null, 'spazi ai bordi ignorati');
+// Il nome con cui si entra può non coincidere con l'uid (posta, alias, LDAP con
+// uid interni): serve solo a dirlo, l'uid non sostituisce mai il nome.
+T::true(Credentials::isAlias('g.verdi@example.org', 'Giovanni'), 'indirizzo di posta diverso dall\'uid');
+T::false(Credentials::isAlias('giovanni', 'Giovanni'), 'solo maiuscole diverse: stesso accesso');
+T::false(Credentials::isAlias('mario', ''), 'Nextcloud non ha restituito l\'uid: niente da dire');
+T::false(Credentials::isAlias('  mario  ', 'mario'), 'spazi ai bordi ignorati');
+
+[$cred] = $mk('j.doe@example.org');
+$cred->storeUsername('jdoe');
+T::is($cred->uid(), null, 'uid non ancora noto');
+$cred->storeUid('00000000-1111-2222-3333-444444444444');
+T::is($cred->uid(), '00000000-1111-2222-3333-444444444444', 'uid conservato a parte');
+T::is($cred->ncUsername(), 'jdoe', 'il nome di accesso non cambia');
+$cred->storeUsername('altro');
+T::is($cred->uid(), null, 'l\'uid di un altro nome di accesso non vale');
+$cred->storeUsername('jdoe');
+$cred->store('nuova-app-password');
+T::is($cred->uid(), null, 'una app-password nuova non eredita l\'uid');
+$cred->useTransient('incollata', 'jdoe');
+$cred->storeUid('00000000-1111-2222-3333-444444444444');
+T::is($cred->uid(), null, 'con una credenziale incollata l\'uid non si conserva');
+
+// Stato lasciato dalle versioni fino alla 1.0.2: l'uid scritto nel campo utente.
+$legacy = static function (string $saved, ?string $rejected) use ($mk): array {
+    [$cred, $rcmail] = $mk('j.doe@example.org');
+    $rcmail->user->prefs['its_nextcloud_username'] = $saved;
+
+    if ($rejected !== null) {
+        $rcmail->user->prefs['its_nextcloud_rejected'] = ['at' => 1, 'login' => $rejected];
+    }
+
+    return [$cred, $rcmail];
+};
+
+foreach (['00000000-1111-2222-3333-444444444444', '00000000-11112222-33334444-55556666'] as $uuid) {
+    [$cred] = $legacy($uuid, $uuid);
+    T::is($cred->ncUsername(), 'j.doe', "uid adottato e rifiutato: si torna al nome derivato ($uuid)");
+    T::false($cred->isRejected(), 'e lo stato «rifiutata» è azzerato');
+    T::false($cred->hasUsernameOverride(), 'il campo utente torna vuoto');
+}
+
+[$cred] = $legacy('00000000-1111-2222-3333-444444444444', null);
+T::is($cred->ncUsername(), '00000000-1111-2222-3333-444444444444', 'non rifiutato: non si tocca');
+$cred->storeUsername('00000000-1111-2222-3333-444444444444'); // il modulo rimandato com'era
+$cred->invalidate();
+T::is($cred->ncUsername(), 'j.doe', 'rimandare il modulo senza modifiche non lo rende «scritto dall\'utente»');
+
+[$cred] = $legacy('jsmith', 'jsmith');
+T::is($cred->ncUsername(), 'jsmith', 'un nome che non è un UUID resta, anche se rifiutato');
+
+[$cred] = $mk('j.doe@example.org');
+$cred->storeUsername('00000000-1111-2222-3333-444444444444');
+$cred->invalidate();
+T::is($cred->ncUsername(), '00000000-1111-2222-3333-444444444444', 'un UUID scritto dall\'utente resta');
 
 T::group('Testo d\'aiuto del campo «Utente Nextcloud»: istruzioni generali, senza nomi');
 
@@ -1916,6 +1954,148 @@ T::true(
 );
 
 // -----------------------------------------------------------------------------
+T::group('Client — login diverso dall\'uid: autenticazione e percorsi (Nextcloud finto)');
+
+require_once __DIR__ . '/../lib/Client.php';
+
+if (!class_exists('rcube', false)) {
+    final class rcube
+    {
+        public static function write_log(string $name, $line): void
+        {
+        }
+    }
+}
+
+(static function (): void {
+    $uid    = '00000000-1111-2222-3333-444444444444';
+    $router = tempnam(sys_get_temp_dir(), 'ncr');
+    $log    = tempnam(sys_get_temp_dir(), 'ncl');
+
+    // Accetta SOLO il nome con cui è nata la app-password, come Nextcloud.
+    file_put_contents($router, '<?php
+        $uid  = ' . var_export($uid, true) . ';
+        $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
+        $auth = $_SERVER["HTTP_AUTHORIZATION"] ?? "";
+        file_put_contents(' . var_export($log, true) . ', $_SERVER["REQUEST_METHOD"] . " " . $path . " " . $auth . "\n", FILE_APPEND);
+        if ($auth !== "Basic " . base64_encode("jdoe:app-pw")) { http_response_code(401); return; }
+        if ($path === "/ocs/v2.php/cloud/user") {
+            header("Content-Type: application/json");
+            echo json_encode(["ocs" => ["meta" => ["statuscode" => 200], "data" => ["id" => $uid, "display-name" => "J Doe"]]]);
+            return;
+        }
+        if ($_SERVER["REQUEST_METHOD"] === "PROPFIND" && rtrim($path, "/") === "/remote.php/dav/files/" . $uid) {
+            http_response_code(207);
+            echo "<?xml version=\"1.0\"?><d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>" . $path
+                . "</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+                . "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>";
+            return;
+        }
+        http_response_code(404);
+    ');
+
+    $probe = stream_socket_server('tcp://127.0.0.1:0');
+    $port  = (int) substr(strrchr((string) stream_socket_get_name($probe, false), ':'), 1);
+    fclose($probe);
+
+    $server = proc_open(
+        [PHP_BINARY, '-S', "127.0.0.1:$port", $router],
+        [1 => ['file', '/dev/null', 'a'], 2 => ['file', '/dev/null', 'a']],
+        $pipes
+    );
+
+    for ($i = 0; $i < 100; $i++) {
+        $socket = @fsockopen('127.0.0.1', $port);
+
+        if ($socket !== false) {
+            fclose($socket);
+            break;
+        }
+
+        usleep(50000);
+    }
+
+    $basic = 'Basic ' . base64_encode('jdoe:app-pw');
+
+    /** Le richieste arrivate dall'ultima lettura. */
+    $requests = static function () use ($log): array {
+        $lines = file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        file_put_contents($log, '');
+
+        return $lines;
+    };
+
+    $mkClient = static function (FakeRcmail $rcmail) use ($port): \ITS\Nextcloud\Client {
+        $config = new Config(['base_url' => "http://127.0.0.1:$port", 'allow_http' => true]);
+
+        return new \ITS\Nextcloud\Client($config, new Credentials($config, $rcmail), $rcmail);
+    };
+
+    $ocs  = "GET /ocs/v2.php/cloud/user $basic";
+
+    // Salvataggio e verifica con login «jdoe», posta «j.doe@…», uid UUID.
+    $rcmail = new FakeRcmail('j.doe@example.org');
+    $client = $mkClient($rcmail);
+    $client->credentials()->storeUsername('jdoe');
+    $client->credentials()->store('app-pw');
+
+    $result = $client->verify();
+    T::true($result['ok'], 'verifica riuscita con il login');
+    T::is([$result['message'], $result['username'], $result['nc_user']], ['alias', 'jdoe', $uid], 'login e uid distinti');
+    T::is($client->credentials()->ncUsername(), 'jdoe', 'il campo utente NON diventa l\'uid');
+    T::is($client->credentials()->uid(), $uid, 'uid conservato a parte');
+    $requests();
+
+    $client->webdav()->listFolder('');
+    $seen = $requests();
+    T::is(count($seen), 1, 'uid già noto: una sola richiesta');
+    T::contains($seen[0] ?? '', "PROPFIND /remote.php/dav/files/$uid", 'il percorso usa l\'uid');
+    T::contains($seen[0] ?? '', $basic, 'l\'header Basic usa il login');
+
+    // uid non noto: si chiede a cloud/user prima della chiamata DAV.
+    unset($rcmail->user->prefs['its_nextcloud_uid']);
+    $mkClient($rcmail)->webdav()->listFolder('');
+    $seen = $requests();
+    T::is($seen[0] ?? '', $ocs, 'uid ignoto: prima cloud/user');
+    T::contains($seen[1] ?? '', "/remote.php/dav/files/$uid", 'poi il percorso con l\'uid');
+
+    // Stato della 1.0.2, nome derivato giusto: si ripara da solo, senza tentativi falliti.
+    $rcmail = new FakeRcmail('jdoe@example.org');
+    $mkClient($rcmail)->credentials()->store('app-pw');
+    $rcmail->user->prefs['its_nextcloud_username'] = $uid;
+    $rcmail->user->prefs['its_nextcloud_rejected'] = ['at' => 1, 'login' => $uid];
+    $mkClient($rcmail)->webdav()->listFolder('');
+    $seen = $requests();
+    T::is(count($seen), 2, 'due richieste, nessuna rifiutata');
+    T::is($seen[0] ?? '', $ocs, 'entrambe con il login');
+
+    // Nome derivato sbagliato: UN tentativo, poi fermi finché l'utente non scrive il login.
+    $rcmail = new FakeRcmail('j.doe@example.org');
+    $mkClient($rcmail)->credentials()->store('app-pw');
+    $rcmail->user->prefs['its_nextcloud_username'] = $uid;
+    $rcmail->user->prefs['its_nextcloud_rejected'] = ['at' => 1, 'login' => $uid];
+
+    foreach ([1, 2, 3] as $unused) {
+        try {
+            $mkClient($rcmail)->webdav();
+        } catch (\ITS\Nextcloud\NcAuthException $e) {
+            continue;
+        }
+    }
+
+    T::is(count($requests()), 1, 'un solo tentativo fallito, non uno per pagina');
+
+    $client = $mkClient($rcmail);
+    $client->credentials()->storeUsername('jdoe');
+    $client->webdav()->listFolder('');
+    T::is(count($requests()), 2, 'scritto il login, funziona senza reincollare la app-password');
+
+    proc_terminate($server);
+    proc_close($server);
+    unlink($router);
+    unlink($log);
+})();
+
 // -----------------------------------------------------------------------------
 echo "\n";
 

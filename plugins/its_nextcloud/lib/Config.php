@@ -262,10 +262,10 @@ final class Config
         return $this->debug;
     }
 
-    /** URL della radice WebDAV dei file dell'utente. */
-    public function webdavRoot(string $ncUsername): string
+    /** URL della radice WebDAV dei file dell'utente: vuole l'uid, non il nome di accesso. */
+    public function webdavRoot(string $uid): string
     {
-        return $this->baseUrl . '/remote.php/dav/files/' . rawurlencode($ncUsername);
+        return $this->baseUrl . '/remote.php/dav/files/' . rawurlencode($uid);
     }
 
     /** URL base dell'API OCS di condivisione. */

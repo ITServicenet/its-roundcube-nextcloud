@@ -30,8 +30,21 @@ final class Credentials
     /** Preferenza utente: segreto cifrato. */
     private const PREF_SECRET = 'its_nextcloud_secret';
 
-    /** Preferenza utente: username Nextcloud, quando non segue l'indirizzo. */
+    /**
+     * Preferenza utente: nome di accesso a Nextcloud, quando non segue
+     * l'indirizzo. Serve SOLO per l'autenticazione: una app-password vale
+     * soltanto con il nome con cui è stata creata.
+     */
     private const PREF_USERNAME = 'its_nextcloud_username';
+
+    /** Preferenza utente: true se PREF_USERNAME è stato scritto dall'utente. */
+    private const PREF_USERNAME_TYPED = 'its_nextcloud_username_typed';
+
+    /**
+     * Preferenza utente: uid Nextcloud (`uid`) riconosciuto per un nome di
+     * accesso (`login`). Serve SOLO per i percorsi DAV.
+     */
+    private const PREF_UID = 'its_nextcloud_uid';
 
     /**
      * Preferenza utente: la credenziale salvata è stata rifiutata (401).
@@ -224,8 +237,10 @@ final class Credentials
 
         $this->setPref(self::PREF_SECRET, $this->rcmail->encrypt($appPassword));
 
-        // Una credenziale nuova non eredita il rifiuto di quella vecchia.
+        // Una credenziale nuova non eredita il rifiuto di quella vecchia, né
+        // l'uid: potrebbe appartenere a un altro account.
         $this->clearRejection();
+        $this->setPref(self::PREF_UID, null);
 
         $this->resolved  = null;
         $this->transient = false;
@@ -235,6 +250,7 @@ final class Credentials
     public function forget(): void
     {
         $this->setPref(self::PREF_SECRET, null);
+        $this->setPref(self::PREF_UID, null);
         $this->clearRejection();
 
         $this->resolved = null;
@@ -255,15 +271,27 @@ final class Credentials
         return $this->storedSecret() !== null;
     }
 
-    /** Imposta lo username Nextcloud scelto dall'utente. */
+    /** Imposta il nome di accesso a Nextcloud scelto dall'utente. */
     public function storeUsername(string $username): void
     {
-        $this->setPref(self::PREF_USERNAME, trim($username) !== '' ? trim($username) : null);
+        $username = trim($username);
+
+        // Il modulo rimanda indietro anche il valore che non si è toccato: solo un
+        // cambiamento è una scelta dell'utente.
+        if ($username !== trim((string) $this->getPref(self::PREF_USERNAME, ''))) {
+            $this->setPref(self::PREF_USERNAME, $username !== '' ? $username : null);
+            $this->setPref(self::PREF_USERNAME_TYPED, $username !== '' ? true : null);
+        }
+
         $this->resolved = null;
     }
 
     /**
-     * Username Nextcloud da usare.
+     * Nome di accesso a Nextcloud da usare per l'autenticazione.
+     *
+     * NON è l'uid: con LDAP l'uid interno è spesso un UUID, e una app-password
+     * usata con un nome diverso da quello con cui è nata viene rifiutata. Per i
+     * percorsi DAV c'è uid().
      *
      * Un valore impostato dall'utente ha sempre la precedenza sulla derivazione
      * automatica: la derivazione è un default sensato, non una regola da far
@@ -277,7 +305,7 @@ final class Credentials
      */
     public function ncUsername(): string
     {
-        $override = trim((string) $this->getPref(self::PREF_USERNAME, ''));
+        $override = $this->override();
 
         if ($override !== '') {
             return $override;
@@ -306,40 +334,87 @@ final class Credentials
     }
 
     /**
-     * L'uid da adottare dopo una verifica riuscita, o null se non serve.
+     * L'uid Nextcloud riconosciuto per il nome di accesso in uso, o null se non
+     * è ancora noto (lo si chiede a OCS `cloud/user`).
      *
-     * Nextcloud accetta più nomi di accesso per lo stesso account (uid, indirizzo
-     * di posta, maiuscole diverse) e dopo l'autenticazione dice qual è l'uid
-     * vero. Se il nome usato è un alias, conviene salvare l'uid: è il valore che
-     * il campo deve mostrare ("ci deve andare lo user di Nextcloud") e non
-     * dipende da un indirizzo di posta che può cambiare.
-     *
-     * Le sole maiuscole non contano: "Giovanni" e "giovanni" sono lo stesso
-     * accesso e riscriverlo non cambierebbe nulla.
-     *
-     * Si adotta solo dopo una verifica riuscita, cioè con la app-password
-     * dell'account che Nextcloud ha appena riconosciuto: l'uid non è quindi un
-     * valore scelto da chi scrive, ma restituito dal server per quella credenziale.
-     *
-     * @param string $login nome con cui si è entrati
-     * @param string $uid   uid restituito da Nextcloud (OCS `cloud/user`)
+     * Con una credenziale incollata e non salvata è sempre null.
      */
-    public static function uidToAdopt(string $login, string $uid): ?string
+    public function uid(): ?string
+    {
+        $known = $this->getPref(self::PREF_UID, null);
+
+        if ($this->transient || !is_array($known) || empty($known['uid']) || !isset($known['login'])) {
+            return null;
+        }
+
+        return strcasecmp((string) $known['login'], $this->ncUsername()) === 0 ? (string) $known['uid'] : null;
+    }
+
+    /** Ricorda l'uid restituito da Nextcloud per la credenziale salvata. */
+    public function storeUid(string $uid): void
+    {
+        $uid = trim($uid);
+
+        if ($this->transient || $uid === '' || $uid === $this->uid()) {
+            return;
+        }
+
+        $this->setPref(self::PREF_UID, ['uid' => $uid, 'login' => $this->ncUsername()]);
+    }
+
+    /**
+     * Il nome usato per entrare è diverso dall'uid (alias di login, posta, LDAP)?
+     * Le sole maiuscole non contano.
+     */
+    public static function isAlias(string $login, string $uid): bool
     {
         $login = trim($login);
         $uid   = trim($uid);
 
-        if ($uid === '' || $login === '' || strcasecmp($login, $uid) === 0) {
-            return null;
-        }
-
-        return $uid;
+        return $uid !== '' && $login !== '' && strcasecmp($login, $uid) !== 0;
     }
 
     /** true se l'utente ha impostato uno username diverso da quello derivato. */
     public function hasUsernameOverride(): bool
     {
-        return trim((string) $this->getPref(self::PREF_USERNAME, '')) !== '';
+        return $this->override() !== '';
+    }
+
+    /**
+     * Il nome di accesso salvato, dopo l'eventuale recupero.
+     *
+     * Fino alla 1.0.2 una verifica riuscita scriveva qui l'uid al posto del nome
+     * digitato; con uid interni (UUID) la app-password veniva poi rifiutata. Un
+     * valore di quella forma, non scritto dall'utente e rifiutato da Nextcloud,
+     * si toglie: si torna al nome derivato e si riprova una volta. Se non basta,
+     * la pagina impostazioni chiede il nome di accesso.
+     */
+    private function override(): string
+    {
+        $override = trim((string) $this->getPref(self::PREF_USERNAME, ''));
+
+        if ($override === '' || $this->getPref(self::PREF_USERNAME_TYPED, false)
+            || !self::isInternalId($override)) {
+            return $override;
+        }
+
+        $rejected = $this->getPref(self::PREF_REJECTED, null);
+
+        if (!is_array($rejected) || strcasecmp((string) ($rejected['login'] ?? ''), $override) !== 0) {
+            return $override;
+        }
+
+        $this->setPref(self::PREF_USERNAME, null);
+        $this->setPref('its_nextcloud_last_verify', null);
+        $this->clearRejection();
+
+        return '';
+    }
+
+    /** UUID, nella forma consueta o in quella a quattro gruppi di 389 Directory Server. */
+    private static function isInternalId(string $value): bool
+    {
+        return preg_match('/^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{8}(?:-[0-9a-f]{8}){3})$/i', $value) === 1;
     }
 
     /** App-password salvata, decifrata. */

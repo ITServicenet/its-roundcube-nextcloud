@@ -47,11 +47,11 @@ $labels['intro_vendor'] = 'Integrazione ITS Nextcloud, sviluppata e distribuita 
 
 $labels['server'] = 'Server Nextcloud';
 $labels['nc_username'] = 'Utente Nextcloud';
-$labels['nc_username_help'] = 'È il nome utente con cui accedi a Nextcloud, che può essere diverso dal tuo indirizzo '
-    . 'di posta. Se coincide con la parte dell\'indirizzo che precede la @ puoi lasciare il campo vuoto: verrà '
-    . 'usata quella. Altrimenti scrivilo qui. Dopo aver verificato la connessione il campo mostra l\'utente che '
-    . 'Nextcloud ha riconosciuto. Se lo modifichi, verifica di nuovo la connessione: la app-password appartiene '
-    . 'a un solo account.';
+$labels['nc_username_help'] = 'È il nome che scrivi per accedere a Nextcloud, lo stesso con cui hai creato la '
+    . 'app-password: può essere diverso dal tuo indirizzo di posta e dall\'identificativo interno che Nextcloud '
+    . 'mostra altrove. Se coincide con la parte dell\'indirizzo che precede la @ puoi lasciare il campo vuoto: '
+    . 'verrà usata quella. Altrimenti scrivilo qui. Se lo modifichi, verifica di nuovo la connessione: la '
+    . 'app-password appartiene a un solo account.';
 $labels['status'] = 'Stato della connessione';
 
 $labels['apppassword'] = 'App-password';
@@ -69,17 +69,16 @@ $messages = [];
 $messages['not_configured'] = 'L\'integrazione con Nextcloud non è configurata.';
 $messages['session_expired'] = 'La sessione è scaduta. Ricarica la pagina e riprova.';
 
-$messages['status_rejected'] = 'Nextcloud ha rifiutato la app-password salvata per l\'utente "$user". '
-    . 'Non è stata cancellata: controlla l\'utente Nextcloud e premi «Verifica connessione», '
-    . 'oppure incolla una nuova app-password.';
+$messages['status_rejected'] = 'Nextcloud ha rifiutato la app-password salvata con il nome "$user". '
+    . 'Non è stata cancellata: nel campo «Utente Nextcloud» scrivi il nome con cui accedi a Nextcloud e premi '
+    . 'Salva, oppure incolla una nuova app-password.';
 $messages['verify_ok'] = 'Connesso a Nextcloud come $user.';
-// Lo user di Nextcloud può non coincidere con la posta: è un caso lecito, non un
-// avviso. Si dice cosa Nextcloud ha riconosciuto, e basta.
-$messages['verify_alias'] = 'Connesso a Nextcloud come "$nc" (accesso con "$login"). '
-    . 'Va bene: lo user di Nextcloud e l\'indirizzo di posta possono essere diversi.';
-$messages['verify_typed_alias'] = 'La app-password funziona: Nextcloud risponde come "$nc" (accesso con "$login"). '
-    . 'Premi Salva per memorizzarla: l\'utente Nextcloud verrà impostato su "$nc".';
-$messages['username_adopted'] = 'L\'utente Nextcloud è stato impostato su "$user", quello che Nextcloud ha riconosciuto.';
+// Il nome di accesso può non coincidere con l'identificativo dell'account: è un
+// caso lecito, non un avviso. Si dice cosa Nextcloud ha riconosciuto, e basta.
+$messages['verify_alias'] = 'Connesso a Nextcloud: accesso con "$login", account "$nc". '
+    . 'Va bene: il nome di accesso e l\'identificativo dell\'account possono essere diversi.';
+$messages['verify_typed_alias'] = 'La app-password funziona: accesso con "$login", account "$nc". '
+    . 'Premi Salva per memorizzarla.';
 $messages['verify_auth_failed'] = 'Nextcloud ha rifiutato la credenziale. Se hai l\'autenticazione a due fattori '
     . 'attiva, serve una app-password.';
 

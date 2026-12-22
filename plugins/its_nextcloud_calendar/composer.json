@@ -1,7 +1,7 @@
 {
     "name": "its/its_nextcloud_calendar",
     "type": "roundcube-plugin",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "Mostra gli inviti di calendario nella posta, li archivia sui calendari Nextcloud e risponde all'organizzatore (iTip/RFC 5546).",
     "homepage": "https://itservicenet.net/contattaci/",
     "license": "AGPL-3.0-or-later",

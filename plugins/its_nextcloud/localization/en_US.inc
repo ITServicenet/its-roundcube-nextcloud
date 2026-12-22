@@ -46,10 +46,11 @@ $labels['intro_vendor'] = 'ITS Nextcloud integration, developed and distributed 
 
 $labels['server'] = 'Nextcloud server';
 $labels['nc_username'] = 'Nextcloud user';
-$labels['nc_username_help'] = 'This is the username you use to sign in to Nextcloud, which may differ from your '
-    . 'email address. If it matches the part of the address before the @ you can leave the field empty: that part '
-    . 'will be used. Otherwise enter it here. After you test the connection the field shows the user Nextcloud '
-    . 'recognised. If you change it, test the connection again: an app password belongs to a single account.';
+$labels['nc_username_help'] = 'This is the name you type to sign in to Nextcloud, the same one you created the '
+    . 'app password with: it may differ from your email address and from the internal identifier Nextcloud shows '
+    . 'elsewhere. If it matches the part of the address before the @ you can leave the field empty: that part '
+    . 'will be used. Otherwise enter it here. If you change it, test the connection again: an app password '
+    . 'belongs to a single account.';
 $labels['status'] = 'Connection status';
 
 $labels['apppassword'] = 'App password';
@@ -67,17 +68,16 @@ $messages = [];
 $messages['not_configured'] = 'The Nextcloud integration is not configured.';
 $messages['session_expired'] = 'Your session has expired. Reload the page and try again.';
 
-$messages['status_rejected'] = 'Nextcloud rejected the saved app password for the user "$user". '
-    . 'It has not been deleted: check the Nextcloud user and press "Test connection", '
-    . 'or paste a new app password.';
+$messages['status_rejected'] = 'Nextcloud rejected the saved app password with the name "$user". '
+    . 'It has not been deleted: in the "Nextcloud user" field enter the name you sign in to Nextcloud with and '
+    . 'press Save, or paste a new app password.';
 $messages['verify_ok'] = 'Connected to Nextcloud as $user.';
-// The Nextcloud user may differ from the mailbox: that is a legitimate case, not a
-// warning. We state what Nextcloud recognised, nothing more.
-$messages['verify_alias'] = 'Connected to Nextcloud as "$nc" (signed in with "$login"). '
-    . 'This is fine: your Nextcloud user and your email address may differ.';
-$messages['verify_typed_alias'] = 'The app password works: Nextcloud answers as "$nc" (signed in with "$login"). '
-    . 'Press Save to store it: the Nextcloud user will be set to "$nc".';
-$messages['username_adopted'] = 'The Nextcloud user has been set to "$user", the one Nextcloud recognised.';
+// The sign-in name may differ from the account identifier: that is a legitimate
+// case, not a warning. We state what Nextcloud recognised, nothing more.
+$messages['verify_alias'] = 'Connected to Nextcloud: signed in with "$login", account "$nc". '
+    . 'This is fine: the sign-in name and the account identifier may differ.';
+$messages['verify_typed_alias'] = 'The app password works: signed in with "$login", account "$nc". '
+    . 'Press Save to store it.';
 $messages['verify_auth_failed'] = 'Nextcloud rejected the credential. If two-factor authentication is enabled, '
     . 'you need an app password.';
 

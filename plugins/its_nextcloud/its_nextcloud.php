@@ -618,7 +618,7 @@ class its_nextcloud extends rcube_plugin
             // Se è cambiato solo lo username, la credenziale salvata va
             // rivalidata: era stata verificata per un altro account.
             if ($changed && $credentials->hasStoredSecret()) {
-                $this->rememberVerification($this->adoptRecognisedUid($this->client()->verify()));
+                $this->rememberVerification($this->client()->verify());
             }
 
             return $args;
@@ -631,16 +631,12 @@ class its_nextcloud extends rcube_plugin
             // Validazione immediata: dire subito che la app-password è sbagliata
             // costa una chiamata e risparmia all'utente di scoprirlo al primo
             // utilizzo.
-            $result = $this->adoptRecognisedUid($this->client()->verify());
+            $result = $this->client()->verify();
             $this->rememberVerification($result);
 
             $saved = $result['ok']
                 ? $this->gettext('apppassword_saved_ok')
                 : $this->gettext('apppassword_saved_invalid');
-
-            if (!empty($result['adopted'])) {
-                $saved .= ' ' . $this->gettext(['name' => 'username_adopted', 'vars' => ['user' => $result['nc_user']]]);
-            }
 
             $this->rc->output->command('display_message', $saved, $result['ok'] ? 'confirmation' : 'warning');
         } catch (NcException $e) {
@@ -747,37 +743,6 @@ class its_nextcloud extends rcube_plugin
     // -------------------------------------------------------------------------
     // Esito della verifica
     // -------------------------------------------------------------------------
-
-    /**
-     * Dopo una verifica riuscita con un alias di login, salva l'uid riconosciuto.
-     *
-     * Il campo "Utente Nextcloud" deve contenere lo user di Nextcloud, non un
-     * indirizzo di posta o un alias che funziona oggi e può smettere domani.
-     * Si adotta solo qui, al salvataggio: il pulsante «Verifica» non scrive nelle
-     * preferenze. Se l'uid coincide con quello derivato non serve nessun override.
-     *
-     * @param array $result esito di Client::verify()
-     * @return array lo stesso esito; se si è adottato l'uid, `message` è vuoto,
-     *               `username` è l'uid e `adopted` è true
-     */
-    private function adoptRecognisedUid(array $result): array
-    {
-        if (!$result['ok'] || $result['message'] !== 'alias') {
-            return $result;
-        }
-
-        $uid = Credentials::uidToAdopt((string) $result['username'], (string) $result['nc_user']);
-
-        if ($uid === null) {
-            return $result;
-        }
-
-        $credentials = $this->client()->credentials();
-        $credentials->storeUsername($uid === $credentials->derivedUsername() ? '' : $uid);
-        $this->client()->reset();
-
-        return ['message' => '', 'username' => $uid, 'adopted' => true] + $result;
-    }
 
     /**
      * Conserva l'esito nelle preferenze.

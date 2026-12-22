@@ -74,7 +74,8 @@ $config['its_nextcloud_mbox'] = ['allowed_hosts' => ['mail.example.org']];
 
 ## Nextcloud side
 
-Nothing to install on Nextcloud. To stop Nextcloud from adding its own accept/decline buttons to invitation mails:
+The plugins need nothing installed on Nextcloud (to open the webmail from inside it, see
+[Webmail inside Nextcloud](INSTALL.md#webmail-inside-nextcloud-optional)). To stop Nextcloud from adding its own accept/decline buttons to invitation mails:
 
 ```bash
 occ config:app:set dav invitation_link_recipients --value=no
